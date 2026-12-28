@@ -4,7 +4,31 @@ A private job application tracker for students and graduates in Pakistan.
 
 **Live site:** https://jawab-aya.vercel.app
 
-**Status:** in progress. The frontend, backend and Supabase are connected and online. Google login, first-time setup, the privacy rules, adding an application, the list of applications, the details page, Home, Settings and the Privacy page are built. A demo page and installing on a phone come next.
+**Demo, no login needed:** https://jawab-aya.vercel.app/demo
+
+![The Home page with the next interview, a question about a waiting application, and totals](app/screenshots/home.png)
+
+## What it does
+
+- Saves each application with its company, role, date, source, CV version and notes
+- Asks "Jawab aya?" (did they reply?) when a company is quiet, and writes a polite follow-up message
+- Shows how many companies replied, and which sources work best
+- Keeps the job description, because companies often delete the post
+- Adds interviews to your calendar
+- Keeps your list private. You can download it or delete everything at any time
+- Can be added to a phone's home screen
+
+Next: a reply score for each company, such as "4 of 10 students got a reply", without any names.
+
+| Applications | Application details |
+|---|---|
+| ![A table of applications with their status and waiting time](app/screenshots/applications.png) | ![One application with its interview, timeline and job description](app/screenshots/details.png) |
+
+| Home on a phone | Applications on a phone | Add an application |
+|---|---|---|
+| ![Home on a phone](app/screenshots/phone-home.png) | ![Applications on a phone](app/screenshots/phone-applications.png) | ![The form on a phone](app/screenshots/phone-add.png) |
+
+The pictures show the demo. All companies in them are made up.
 
 **Tools:** React, TypeScript, Vite, Node, Express, Supabase (PostgreSQL), Vercel.
 
@@ -27,6 +51,7 @@ app/
       api/          requests to the backend
       auth/         login, and who can open which page
       components/   shared parts
+      demo/         sample data, and answers for the demo inside the browser
       pages/        one file for each page
       styles/       colours and basic styles
 ```
@@ -34,6 +59,7 @@ app/
 The database is in `app/supabase`:
 
 - `migrations/` has the tables, privacy rules and database functions
+- `seed/` has the first companies for the search
 - `tests/` has the database tests. They use made-up students and roll everything back
 
 ## Run it on your computer
