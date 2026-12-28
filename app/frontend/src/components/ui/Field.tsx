@@ -25,13 +25,28 @@ function useField({ hint, error }: Common, givenId?: string) {
   }
 }
 
-function Frame(props: { id: string; label: string; note: ReactNode; icon?: IconName; children: ReactNode }) {
+type FrameProps = {
+  id: string
+  label: string
+  note: ReactNode
+  icon?: IconName
+  // A short text inside the field, such as Rs.
+  before?: string
+  children: ReactNode
+}
+
+function Frame(props: FrameProps) {
   return (
     <div>
       <label htmlFor={props.id} className={styles.label}>
         {props.label}
       </label>
       <div className={styles.box}>
+        {props.before && (
+          <span aria-hidden="true" className={styles.before}>
+            {props.before}
+          </span>
+        )}
         {props.children}
         {props.icon && (
           <span className={styles.icon}>
@@ -49,16 +64,17 @@ export function TextField({
   hint,
   error,
   icon,
+  before,
   id,
   className,
   ...rest
-}: Common & { icon?: IconName } & ComponentProps<'input'>) {
+}: Common & { icon?: IconName; before?: string } & ComponentProps<'input'>) {
   const field = useField({ label, hint, error }, id)
   return (
-    <Frame id={field.control.id} label={label} note={field.note} icon={icon}>
+    <Frame id={field.control.id} label={label} note={field.note} icon={icon} before={before}>
       <input
         type="text"
-        className={classNames(styles.control, icon && styles.withIcon, className)}
+        className={classNames(styles.control, icon && styles.withIcon, before && styles.withText, className)}
         {...rest}
         {...field.control}
       />

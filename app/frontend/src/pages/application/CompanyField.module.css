@@ -1,0 +1,64 @@
+.field {
+  position: relative;
+}
+
+/* Lies on top of the form, so the fields below don't jump. */
+.popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  overflow: hidden;
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgb(23 25 31 / 18%);
+}
+
+.heading {
+  padding: 10px 16px 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 16px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row:hover {
+  background: var(--mist);
+}
+
+.row svg {
+  flex: none;
+}
+
+.city {
+  display: block;
+  color: var(--text-grey);
+  font-size: 14px;
+}
+
+.add {
+  background: var(--yellow);
+  font-weight: 700;
+}
+
+.add:hover {
+  background: #f5c92c;
+}
+
+.active {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}

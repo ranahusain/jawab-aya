@@ -1,41 +1,13 @@
-import { type webcrypto, generateKeyPairSync, sign } from 'node:crypto'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import app from '../src/app.js'
-
-// A made-up Supabase project with its own signing key.
-const ours = generateKeyPairSync('ec', { namedCurve: 'P-256' })
-const stranger = generateKeyPairSync('ec', { namedCurve: 'P-256' })
-const publicKey: webcrypto.JsonWebKey = ours.publicKey.export({ format: 'jwk' })
-const jwks = { keys: [{ ...publicKey, kid: 'test-key', alg: 'ES256', use: 'sig', key_ops: ['verify'] }] }
-
-function makeToken({ key = ours.privateKey, role = 'authenticated', expiresIn = 3600 } = {}) {
-  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
-  const now = Math.floor(Date.now() / 1000)
-  const content = [
-    encode({ alg: 'ES256', typ: 'JWT', kid: 'test-key' }),
-    encode({ sub: 'student-a', role, iat: now, exp: now + expiresIn }),
-  ].join('.')
-  const signature = sign('sha256', Buffer.from(content), { key, dsaEncoding: 'ieee-p1363' })
-  return `${content}.${signature.toString('base64url')}`
-}
+import { database, json, makeToken, stranger, useFakeSupabase } from './fakeSupabase.js'
 
 const row = { display_name: 'Ayesha', reminder_days: 14, consented_at: '2026-12-27T10:00:00+00:00' }
 const profile = { displayName: 'Ayesha', reminderDays: 14, consentedAt: row.consented_at }
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
-
 describe('/api/me', () => {
-  const database = vi.fn<(url: string, init: RequestInit) => Response>()
-
-  beforeEach(() => {
-    database.mockReset()
-    vi.stubGlobal('fetch', async (input: string | URL, init: RequestInit = {}) => {
-      const url = String(input)
-      return url.endsWith('/.well-known/jwks.json') ? json(jwks) : database(url, init)
-    })
-  })
+  beforeEach(useFakeSupabase)
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()

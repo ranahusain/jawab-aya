@@ -30,6 +30,17 @@ function getMessage(err: unknown, status: number): string {
   return status >= 500 ? 'Something went wrong' : 'The request is not valid'
 }
 
+// One message for each wrong value, so the page can show it under the right field.
+function getFields(err: unknown): Record<string, string> | undefined {
+  if (!(err instanceof ZodError)) return undefined
+  const fields: Record<string, string> = {}
+  for (const issue of err.issues) {
+    const field = issue.path[0]
+    if (typeof field === 'string') fields[field] ??= issue.message
+  }
+  return fields
+}
+
 // Express needs all four parameters to treat this as an error handler.
 export const handleError: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) {
@@ -39,5 +50,5 @@ export const handleError: ErrorRequestHandler = (err, _req, res, next) => {
   const status = getStatus(err)
   // Details stay in the server log. The user gets a plain message.
   if (status >= 500) console.error(err)
-  res.status(status).json({ error: getMessage(err, status) })
+  res.status(status).json({ error: getMessage(err, status), fields: getFields(err) })
 }

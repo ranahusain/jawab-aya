@@ -1,0 +1,18 @@
+import type { PostgrestError } from '@supabase/supabase-js'
+import { HttpError } from '../middleware/errors.js'
+
+// The database answers with short codes. These are the sentences for the user.
+const messages: Record<string, { status: number; message: string }> = {
+  setup_needed: { status: 403, message: 'Finish setup first' },
+  company_required: { status: 400, message: 'Enter the company name' },
+  company_not_found: { status: 400, message: 'Choose the company again' },
+  date_in_future: { status: 400, message: 'The date can’t be in the future' },
+  daily_limit: { status: 429, message: 'You can add 30 applications a day. Try again tomorrow.' },
+}
+
+// Turns a database error into one we can show. Unknown ones stay in the log.
+export function databaseError(action: string, error: PostgrestError): Error {
+  const known = messages[error.message]
+  if (known) return new HttpError(known.status, known.message)
+  return new Error(action, { cause: error })
+}

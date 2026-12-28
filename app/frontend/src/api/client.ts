@@ -1,11 +1,22 @@
 import { auth, signOut } from '../auth/supabase'
 
+// What the backend sends when it refuses a request.
+type Refusal = {
+  error?: string
+  // A message for each wrong field.
+  fields?: Record<string, string>
+  // The earlier application, when the user applied for the same thing before.
+  repeat?: unknown
+}
+
 export class ApiError extends Error {
   readonly status: number
+  readonly details: Refusal
 
-  constructor(status: number, message: string) {
-    super(message)
+  constructor(status: number, details: Refusal) {
+    super(details.error ?? 'Something went wrong')
     this.status = status
+    this.details = details
   }
 }
 
@@ -29,6 +40,6 @@ export async function api<T>(path: string, { method = 'GET', body, signal }: Opt
 
   // The login is no longer valid, so go back to the Welcome page.
   if (response.status === 401) await signOut()
-  const answer = (await response.json().catch(() => null)) as { error?: string } | null
-  throw new ApiError(response.status, answer?.error ?? 'Something went wrong')
+  const answer = (await response.json().catch(() => null)) as Refusal | null
+  throw new ApiError(response.status, answer ?? {})
 }

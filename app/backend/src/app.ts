@@ -1,5 +1,7 @@
 import express from 'express'
 import { handleError, notFound } from './middleware/errors.js'
+import { applicationsRouter } from './routes/applications.js'
+import { companiesRouter } from './routes/companies.js'
 import { healthRouter } from './routes/health.js'
 import { meRouter } from './routes/me.js'
 
@@ -10,6 +12,8 @@ app.use(express.json({ limit: '100kb' }))
 
 app.use('/api/health', healthRouter)
 app.use('/api/me', meRouter)
+app.use('/api/companies', companiesRouter)
+app.use('/api/applications', applicationsRouter)
 
 app.use(notFound)
 app.use(handleError)

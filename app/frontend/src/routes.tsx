@@ -1,6 +1,8 @@
 import type { RouteObject } from 'react-router'
 import { RequireProfile, RequireSession } from './auth/guards'
 import { AppLayout } from './components/layout/AppLayout'
+import { AddApplication } from './pages/application/AddApplication'
+import { ApplicationPage } from './pages/application/ApplicationPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -24,9 +26,18 @@ export const routes: RouteObject[] = [
           {
             Component: AppLayout,
             children: [
-              { path: '/home', element: <ComingSoonPage title="Home" /> },
-              { path: '/applications', element: <ComingSoonPage title="My applications" /> },
-              { path: '/applications/new', element: <ComingSoonPage title="Add application" /> },
+              // The form opens on top of the page the user came from.
+              {
+                path: '/home',
+                element: <ComingSoonPage title="Home" addPath="/home/add" />,
+                children: [{ path: 'add', element: <AddApplication backTo="/home" /> }],
+              },
+              {
+                path: '/applications',
+                element: <ComingSoonPage title="My applications" addPath="/applications/new" />,
+                children: [{ path: 'new', element: <AddApplication backTo="/applications" /> }],
+              },
+              { path: '/applications/:id', Component: ApplicationPage },
               { path: '/settings', Component: SettingsPage },
             ],
           },
