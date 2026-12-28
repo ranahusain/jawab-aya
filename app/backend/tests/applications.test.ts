@@ -160,3 +160,112 @@ describe('company search', () => {
     expect(database).not.toHaveBeenCalled()
   })
 })
+
+describe('the list', () => {
+  const list = (query: object = {}) =>
+    request(app).get('/api/applications').query(query).set('Authorization', login())
+  const listRow = {
+    id,
+    role: 'React intern',
+    company_name: 'Company A',
+    company_city: null,
+    date_applied: '2026-12-03',
+    source: 'linkedin',
+    status: 'interview',
+    status_on: '2026-12-20',
+    interview_at: '2026-12-29T06:00:00+00:00',
+    total: 21,
+  }
+
+  afterEach(() => vi.useRealTimers())
+
+  it('returns one page with the total', async () => {
+    database.mockReturnValue(json([listRow]))
+    const res = await list()
+    expect(res.body).toEqual({
+      applications: [
+        {
+          id,
+          role: 'React intern',
+          companyName: 'Company A',
+          companyCity: null,
+          dateApplied: '2026-12-03',
+          source: 'linkedin',
+          status: 'interview',
+          statusOn: '2026-12-20',
+          interviewAt: '2026-12-29T06:00:00+00:00',
+        },
+      ],
+      total: 21,
+      nextPage: 1,
+    })
+    database.mockReturnValue(json([listRow]))
+    expect((await list({ page: 1 })).body).not.toHaveProperty('nextPage')
+  })
+
+  it('sends the search, filters and sorting', async () => {
+    database.mockReturnValue(json([]))
+    const res = await list({ search: ' react ', status: 'applied', source: 'email', sort: 'oldest', page: 2 })
+    expect(res.body).toEqual({ applications: [], total: 0 })
+    expect(sentTo('list_applications')).toEqual({
+      p_search: 'react',
+      p_status: 'applied',
+      p_source: 'email',
+      p_oldest_first: true,
+      p_offset: 40,
+      p_limit: 20,
+    })
+  })
+
+  it.each([
+    ['week', { p_from: '2026-12-22' }],
+    ['month', { p_from: '2026-11-29' }],
+    ['older', { p_until: '2026-11-28' }],
+  ])('uses the date in Pakistan for %s', async (date, expected) => {
+    // Already 29 December in Pakistan.
+    vi.useFakeTimers({ now: new Date('2026-12-28T20:00:00Z'), toFake: ['Date'] })
+    database.mockReturnValue(json([]))
+    await list({ date })
+    expect(sentTo('list_applications')).toMatchObject(expected)
+  })
+
+  it('refuses a filter that doesn’t exist', async () => {
+    expect((await list({ status: 'maybe' })).status).toBe(400)
+    expect(database).not.toHaveBeenCalled()
+  })
+})
+
+describe('changing the status', () => {
+  const send = (path: string, body: object) =>
+    request(app).post(`/api/applications/${path}`).set('Authorization', login()).send(body)
+
+  it('adds a status and says how to undo it', async () => {
+    database.mockReturnValue(json(7))
+    const res = await send(`${id}/status`, { status: 'replied' })
+    expect(res.status).toBe(201)
+    expect(res.body).toEqual({ eventId: 7 })
+    expect(sentTo('add_status')).toEqual({ p_application_id: id, p_status: 'replied' })
+  })
+
+  it('undoes a status', async () => {
+    database.mockReturnValue(json('applied'))
+    const res = await send(`${id}/undo`, { eventId: 7 })
+    expect(res.body).toEqual({ status: 'applied' })
+    expect(sentTo('undo_status')).toEqual({ p_event_id: 7 })
+  })
+
+  it('refuses wrong values', async () => {
+    expect((await send(`${id}/status`, { status: 'maybe' })).status).toBe(400)
+    expect((await send('abc/status', { status: 'replied' })).status).toBe(404)
+    expect((await send(`${id}/undo`, { eventId: '7' })).status).toBe(400)
+    expect(database).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['application_not_found', 404],
+    ['status_not_found', 409],
+  ])('explains the database answer %s', async (code, status) => {
+    database.mockReturnValue(json({ code: 'P0001', message: code }, 400))
+    expect((await send(`${id}/undo`, { eventId: 7 })).status).toBe(status)
+  })
+})

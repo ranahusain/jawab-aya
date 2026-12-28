@@ -15,6 +15,11 @@
   font-size: 14px;
 }
 
+.withIcon {
+  gap: 4px;
+  padding-right: 8px;
+}
+
 .applied {
   background: #fff;
   color: #3d4350;

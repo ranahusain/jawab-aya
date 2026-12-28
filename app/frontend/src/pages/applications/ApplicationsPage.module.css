@@ -1,0 +1,149 @@
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 320px;
+}
+
+.search input {
+  width: 100%;
+  min-height: 58px;
+  padding: 0 16px 0 52px;
+  border: 1px solid var(--field-border);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 18px;
+  appearance: none;
+}
+
+.search input::placeholder {
+  color: #5c6373;
+  opacity: 1;
+}
+
+.search svg {
+  position: absolute;
+  top: 17px;
+  left: 17px;
+  pointer-events: none;
+}
+
+.filters {
+  display: grid;
+  flex: 1 1 330px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.sort {
+  position: relative;
+}
+
+.sort select {
+  min-height: 48px;
+  padding: 0 34px 0 4px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  appearance: none;
+}
+
+.sort svg {
+  position: absolute;
+  top: 15px;
+  right: 6px;
+  pointer-events: none;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 32px 24px;
+  font-size: 17px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.message h2 {
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.message p {
+  max-width: 280px;
+}
+
+.more {
+  align-self: center;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+}
+
+.placeholder span {
+  width: 130px;
+  height: 20px;
+  border-radius: 8px;
+  background: #d3d7df;
+  animation: fade 1.4s ease-in-out infinite alternate;
+}
+
+.placeholder span:nth-child(2) {
+  width: 176px;
+  height: 16px;
+}
+
+.placeholder span:nth-child(3) {
+  width: 70%;
+  max-width: 240px;
+  height: 14px;
+}
+
+@keyframes fade {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (min-width: 768px) {
+  .filters {
+    flex: 0 1 400px;
+  }
+
+  .message {
+    align-self: center;
+    width: min(420px, 100%);
+  }
+}

@@ -7,6 +7,7 @@ import { ChoiceGroup } from '../../components/ui/ChoiceGroup'
 import { SelectField, TextArea, TextField } from '../../components/ui/Field'
 import { Icon } from '../../components/ui/Icon'
 import { shortDate, today } from '../../lib/dates'
+import { type Source, sourceLabels, sources } from '../../lib/sources'
 import styles from './ApplicationForm.module.css'
 import { type CompanyChoice, CompanyField } from './CompanyField'
 
@@ -15,7 +16,7 @@ const emptyForm = {
   role: '',
   dateApplied: '',
   type: null as 'job' | 'internship' | null,
-  source: '',
+  source: '' as Source | '',
   pay: null as 'paid' | 'unpaid' | 'not_sure' | null,
   monthlyAmount: '',
   jobLink: '',
@@ -164,12 +165,11 @@ export function ApplicationForm({ onSaved, onEdit }: Props) {
             />
             <SelectField label="Where you applied" {...text('source')}>
               <option value="">Choose one</option>
-              <option value="linkedin">LinkedIn</option>
-              <option value="rozee">Rozee.pk</option>
-              <option value="email">Email</option>
-              <option value="company_website">Company website</option>
-              <option value="referral">Referral</option>
-              <option value="other">Other</option>
+              {sources.map((source) => (
+                <option key={source} value={source}>
+                  {sourceLabels[source]}
+                </option>
+              ))}
             </SelectField>
             <ChoiceGroup
               label="Pay"

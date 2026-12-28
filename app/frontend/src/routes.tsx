@@ -3,6 +3,7 @@ import { RequireProfile, RequireSession } from './auth/guards'
 import { AppLayout } from './components/layout/AppLayout'
 import { AddApplication } from './pages/application/AddApplication'
 import { ApplicationPage } from './pages/application/ApplicationPage'
+import { ApplicationsPage } from './pages/applications/ApplicationsPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -34,7 +35,7 @@ export const routes: RouteObject[] = [
               },
               {
                 path: '/applications',
-                element: <ComingSoonPage title="My applications" addPath="/applications/new" />,
+                element: <ApplicationsPage />,
                 children: [{ path: 'new', element: <AddApplication backTo="/applications" /> }],
               },
               { path: '/applications/:id', Component: ApplicationPage },

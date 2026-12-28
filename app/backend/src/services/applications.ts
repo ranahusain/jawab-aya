@@ -46,6 +46,81 @@ const repeatRows = z.array(
     })),
 )
 
+const listRow = z
+  .object({
+    id: z.string(),
+    role: z.string(),
+    company_name: z.string(),
+    company_city: z.string().nullable(),
+    date_applied: z.string(),
+    source: z.string().nullable(),
+    status: z.string(),
+    status_on: z.string(),
+    interview_at: z.string().nullable(),
+    total: z.number(),
+  })
+  .transform((row) => ({
+    total: row.total,
+    application: {
+      id: row.id,
+      role: row.role,
+      companyName: row.company_name,
+      companyCity: row.company_city,
+      dateApplied: row.date_applied,
+      source: row.source,
+      status: row.status,
+      statusOn: row.status_on,
+      interviewAt: row.interview_at,
+    },
+  }))
+
+export type ListFilters = {
+  search?: string
+  status?: string
+  source?: string
+  from?: string
+  until?: string
+  oldestFirst: boolean
+}
+
+const pageSize = 20
+
+// Pages start at 0. There is no nextPage after the last one.
+export async function listApplications(db: UserClient, filters: ListFilters, page: number) {
+  const { data, error } = await db.rpc('list_applications', {
+    p_search: filters.search,
+    p_status: filters.status,
+    p_source: filters.source,
+    p_from: filters.from,
+    p_until: filters.until,
+    p_oldest_first: filters.oldestFirst,
+    p_offset: page * pageSize,
+    p_limit: pageSize,
+  })
+  if (error) throw databaseError('Could not list the applications', error)
+  const rows = z.array(listRow).parse(data)
+  const total = rows[0]?.total ?? 0
+  return {
+    applications: rows.map((row) => row.application),
+    total,
+    nextPage: total > (page + 1) * pageSize ? page + 1 : undefined,
+  }
+}
+
+// Adds the status to the history. The answer is the number to use for Undo.
+export async function addStatus(db: UserClient, id: string, status: string) {
+  const { data, error } = await db.rpc('add_status', { p_application_id: id, p_status: status })
+  if (error) throw databaseError('Could not change the status', error)
+  return z.number().parse(data)
+}
+
+// The answer is the status that the application has now.
+export async function undoStatus(db: UserClient, eventId: number) {
+  const { data, error } = await db.rpc('undo_status', { p_event_id: eventId })
+  if (error) throw databaseError('Could not undo the status', error)
+  return z.string().parse(data)
+}
+
 // The database shows each user only their own applications.
 export async function getApplication(db: UserClient, id: string) {
   const { data, error } = await db

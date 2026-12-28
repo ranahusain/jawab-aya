@@ -7,6 +7,11 @@ const messages: Record<string, { status: number; message: string }> = {
   company_required: { status: 400, message: 'Enter the company name' },
   company_not_found: { status: 400, message: 'Choose the company again' },
   date_in_future: { status: 400, message: 'The date can’t be in the future' },
+  application_not_found: { status: 404, message: 'This application doesn’t exist' },
+  status_before_application: { status: 400, message: 'The date can’t be before you applied' },
+  too_many_status_changes: { status: 400, message: 'The status was changed too many times' },
+  status_not_found: { status: 409, message: 'This change was already undone' },
+  first_status_stays: { status: 400, message: 'The first status can’t be undone' },
   daily_limit: { status: 429, message: 'You can add 30 applications a day. Try again tomorrow.' },
 }
 

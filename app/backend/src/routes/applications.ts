@@ -2,11 +2,54 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { HttpError } from '../middleware/errors.js'
 import { requireUser } from '../middleware/requireUser.js'
-import { createApplication, findRepeat, getApplication } from '../services/applications.js'
+import {
+  addStatus,
+  createApplication,
+  findRepeat,
+  getApplication,
+  listApplications,
+  undoStatus,
+} from '../services/applications.js'
+import { daysAgo } from '../services/dates.js'
 
 export const applicationsRouter = Router()
 
 applicationsRouter.use(requireUser)
+
+const sources = z.enum(['linkedin', 'rozee', 'email', 'company_website', 'referral', 'other'])
+const statuses = z.enum(['applied', 'replied', 'interview', 'offer', 'rejected', 'no_reply', 'withdrawn'])
+
+const applicationId = z.uuid().catch(() => {
+  throw new HttpError(404, 'This application doesn’t exist')
+})
+
+const listQuery = z.object({
+  search: z.string().trim().max(120).optional(),
+  status: statuses.optional(),
+  source: sources.optional(),
+  date: z.enum(['week', 'month', 'older']).optional(),
+  sort: z.enum(['newest', 'oldest']).default('newest'),
+  page: z.coerce.number().int().min(0).max(10_000).default(0),
+})
+
+// The choices in the Date filter.
+const dateRanges = {
+  week: () => ({ from: daysAgo(7) }),
+  month: () => ({ from: daysAgo(30) }),
+  older: () => ({ until: daysAgo(31) }),
+}
+
+applicationsRouter.get('/', async (req, res) => {
+  const { search, status, source, date, sort, page } = listQuery.parse(req.query)
+  const filters = {
+    search,
+    status,
+    source,
+    ...(date && dateRanges[date]()),
+    oldestFirst: sort === 'oldest',
+  }
+  res.json(await listApplications(res.locals.db, filters, page))
+})
 
 // Text the user may leave empty.
 const optionalText = (max: number) =>
@@ -41,7 +84,7 @@ const newApplicationBody = z.object({
     .date('Enter the date you applied')
     .refine((date) => date >= '2000-01-01', 'Enter a date after 1999'),
   type: z.enum(['job', 'internship']).optional(),
-  source: z.enum(['linkedin', 'rozee', 'email', 'company_website', 'referral', 'other']).optional(),
+  source: sources.optional(),
   pay: z.enum(['paid', 'unpaid', 'not_sure']).optional(),
   monthlyAmount: z
     .number('Enter the amount in numbers')
@@ -75,8 +118,19 @@ applicationsRouter.post('/', async (req, res) => {
 })
 
 applicationsRouter.get('/:id', async (req, res) => {
-  const id = z.uuid().safeParse(req.params.id)
-  const application = id.success ? await getApplication(res.locals.db, id.data) : null
+  const application = await getApplication(res.locals.db, applicationId.parse(req.params.id))
   if (!application) throw new HttpError(404, 'This application doesn’t exist')
   res.json({ application })
+})
+
+applicationsRouter.post('/:id/status', async (req, res) => {
+  const id = applicationId.parse(req.params.id)
+  const { status } = z.object({ status: statuses }).parse(req.body)
+  res.status(201).json({ eventId: await addStatus(res.locals.db, id, status) })
+})
+
+applicationsRouter.post('/:id/undo', async (req, res) => {
+  applicationId.parse(req.params.id)
+  const { eventId } = z.object({ eventId: z.number().int().positive() }).parse(req.body)
+  res.json({ status: await undoStatus(res.locals.db, eventId) })
 })

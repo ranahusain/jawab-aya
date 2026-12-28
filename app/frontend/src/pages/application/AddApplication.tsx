@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useBeforeUnload, useBlocker, useNavigate } from 'react-router'
+import { useBeforeUnload, useBlocker, useLocation, useNavigate } from 'react-router'
 import type { Application } from '../../api/applications'
 import { useMe } from '../../api/me'
 import { Button, LinkButton } from '../../components/ui/Button'
@@ -13,6 +13,8 @@ import { ApplicationForm } from './ApplicationForm'
 // Full screen on a phone, and a panel on the right side on the web.
 export function AddApplication({ backTo }: { backTo: string }) {
   const navigate = useNavigate()
+  // Keeps the filters of the list behind the form.
+  const { search } = useLocation()
   const panel = useRef<HTMLDialogElement>(null)
   const [edited, setEdited] = useState(false)
   const [saved, setSaved] = useState<Application>()
@@ -30,7 +32,7 @@ export function AddApplication({ backTo }: { backTo: string }) {
     if (!saved) document.getElementById('companyName')?.focus()
   }, [saved])
 
-  const close = () => void navigate(backTo)
+  const close = () => void navigate({ pathname: backTo, search })
 
   return (
     <dialog

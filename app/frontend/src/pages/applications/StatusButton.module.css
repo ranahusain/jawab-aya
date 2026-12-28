@@ -1,0 +1,53 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+}
+
+.button[aria-expanded='true'] > span {
+  outline: 2px solid var(--ink);
+}
+
+.menu {
+  position: absolute;
+  inset: auto;
+  width: 220px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--field-border);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 44px rgb(23 25 31 / 28%);
+  color: var(--ink);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+}
+
+.option:hover {
+  background: var(--mist);
+}
+
+.option[aria-current] {
+  background: var(--yellow);
+}
+
+.option:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
