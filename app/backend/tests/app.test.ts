@@ -1,12 +1,27 @@
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import app from '../src/app.js'
 
 describe('app', () => {
-  it('says that the server is working', async () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('says that the server and Supabase are working', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}'))
+    vi.stubGlobal('fetch', fetchMock)
     const res = await request(app).get('/api/health')
     expect(res.status).toBe(200)
     expect(res.body.status).toBe('ok')
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe('http://supabase.test/auth/v1/health')
+  })
+
+  it.each([
+    ['refuses the key', () => Promise.resolve(new Response('{}', { status: 401 }))],
+    ['is not reachable', () => Promise.reject(new Error('offline'))],
+  ])('reports a problem when Supabase %s', async (_name, reply) => {
+    vi.stubGlobal('fetch', vi.fn(reply))
+    const res = await request(app).get('/api/health')
+    expect(res.status).toBe(503)
+    expect(res.body.status).toBe('error')
   })
 
   it('returns a JSON 404 for an unknown address', async () => {

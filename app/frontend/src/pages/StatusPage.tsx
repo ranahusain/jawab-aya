@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ApiError } from '../api/client'
 import { getHealth } from '../api/health'
 import { Logo } from '../components/Logo'
 import styles from './StatusPage.module.css'
@@ -11,8 +12,14 @@ export function StatusPage() {
     const controller = new AbortController()
     getHealth(controller.signal)
       .then((health) => setMessage(health.message))
-      .catch(() => {
-        if (!controller.signal.aborted) setMessage('The server is not answering. Is the backend running?')
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        const supabaseDown = error instanceof ApiError && error.status === 503
+        setMessage(
+          supabaseDown
+            ? 'The backend is running, but it can’t reach Supabase.'
+            : 'The server is not answering. Is the backend running?',
+        )
       })
     return () => controller.abort()
   }, [])

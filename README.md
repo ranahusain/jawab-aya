@@ -2,9 +2,9 @@
 
 A private job application tracker for students and graduates in Pakistan.
 
-**Status:** in progress. The frontend and backend are connected. Features come next.
+**Status:** in progress. The frontend, backend and Supabase are connected. Features come next.
 
-**Tools:** React, TypeScript, Vite, Node, Express. Supabase (PostgreSQL) comes next.
+**Tools:** React, TypeScript, Vite, Node, Express, Supabase (PostgreSQL).
 
 ## Folders
 
@@ -15,6 +15,7 @@ app/
       config/       settings
       middleware/   error handling
       routes/       API addresses
+      services/     calls to Supabase
       app.ts        the Express app
       server.ts     starts the app on your computer
     tests/
@@ -29,7 +30,9 @@ app/
 
 ## Run it on your computer
 
-You need Node 22.12 or newer. Use two terminals.
+You need Node 22.12 or newer and a free Supabase project.
+
+In `app/backend`, copy `.env.example` to `.env` and fill in your project address and publishable key. Then use two terminals.
 
 Backend:
 
