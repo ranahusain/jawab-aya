@@ -10,6 +10,11 @@
   white-space: nowrap;
 }
 
+.small {
+  padding: 3px 11px;
+  font-size: 14px;
+}
+
 .applied {
   background: #fff;
   color: #3d4350;

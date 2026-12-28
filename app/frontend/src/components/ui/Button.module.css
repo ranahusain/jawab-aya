@@ -59,6 +59,18 @@
   color: var(--disabled-text);
 }
 
+.link {
+  padding: 0 10px;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.link:disabled {
+  background: transparent;
+  text-decoration: none;
+}
+
 .large {
   min-height: 56px;
   font-size: 18px;

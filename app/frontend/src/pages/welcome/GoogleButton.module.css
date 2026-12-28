@@ -1,0 +1,40 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 24px 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--yellow);
+  box-shadow: 0 10px 24px rgb(23 25 31 / 16%);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.button:disabled {
+  padding: 0 24px;
+  background: var(--yellow-light);
+  box-shadow: none;
+}
+
+.logo {
+  display: flex;
+  padding: 6px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+@media (min-width: 768px) {
+  .button {
+    width: auto;
+    min-width: 264px;
+  }
+}

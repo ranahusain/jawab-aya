@@ -34,6 +34,19 @@ const icons = {
   ),
   download: <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />,
   trash: <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" />,
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+    </>
+  ),
+  chart: <path d="M4 20V11M10 20V4M16 20v-6M22 20H2" />,
+  alert: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5M12 16.5v.01" />
+    </>
+  ),
   hourglass: (
     <path d="M6 3h12M6 21h12M7.5 3v3.5c0 2.5 4.5 4 4.5 5.5s-4.5 3-4.5 5.5V21M16.5 3v3.5c0 2.5-4.5 4-4.5 5.5s4.5 3 4.5 5.5V21M10 18.5h4" />
   ),

@@ -1,4 +1,23 @@
+import { createClient } from '@supabase/supabase-js'
 import { env } from '../config/env.js'
+
+const serverAuth = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+
+// Only checks login tokens. It never signs anyone in.
+export const authClient = createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+  auth: serverAuth,
+})
+
+// Every database call uses the user's own token, so the database's privacy
+// rules decide what they can see and change.
+export function createUserClient(token: string) {
+  return createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+    auth: serverAuth,
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  })
+}
+
+export type UserClient = ReturnType<typeof createUserClient>
 
 // Asks Supabase if it is awake and accepts our key.
 export async function isSupabaseReady(): Promise<boolean> {

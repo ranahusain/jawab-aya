@@ -36,6 +36,7 @@ export function PartsPage() {
             </Button>
             <Button variant="danger">Delete for good</Button>
             <Button disabled>Off</Button>
+            <Button variant="link">Skip for now</Button>
           </div>
           <Button size="large" fullWidth>
             Save application

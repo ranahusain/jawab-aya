@@ -1,6 +1,7 @@
 import express from 'express'
 import { handleError, notFound } from './middleware/errors.js'
 import { healthRouter } from './routes/health.js'
+import { meRouter } from './routes/me.js'
 
 const app = express()
 
@@ -8,6 +9,7 @@ app.disable('x-powered-by')
 app.use(express.json({ limit: '100kb' }))
 
 app.use('/api/health', healthRouter)
+app.use('/api/me', meRouter)
 
 app.use(notFound)
 app.use(handleError)

@@ -4,7 +4,7 @@ A private job application tracker for students and graduates in Pakistan.
 
 **Live site:** https://jawab-aya.vercel.app
 
-**Status:** in progress. The frontend, backend and Supabase are connected and online. The database tables and privacy rules are ready. Features come next.
+**Status:** in progress. The frontend, backend and Supabase are connected and online. Google login, first-time setup and the privacy rules are built. The tracker pages come next.
 
 **Tools:** React, TypeScript, Vite, Node, Express, Supabase (PostgreSQL), Vercel.
 
@@ -15,7 +15,7 @@ app/
   backend/
     src/
       config/       settings
-      middleware/   error handling
+      middleware/   login check and error handling
       routes/       API addresses
       services/     calls to Supabase
       app.ts        the Express app
@@ -25,6 +25,7 @@ app/
     public/
     src/
       api/          requests to the backend
+      auth/         login, and who can open which page
       components/   shared parts
       pages/        one file for each page
       styles/       colours and basic styles
@@ -39,7 +40,11 @@ The database is in `app/supabase`:
 
 You need Node 22.12 or newer and a free Supabase project.
 
-In `app/backend`, copy `.env.example` to `.env` and fill in your project address and publishable key. Then use two terminals.
+In `app/backend` and `app/frontend`, copy `.env.example` to `.env` and fill in your project address and publishable key.
+
+In Supabase, turn on Google under Authentication, then Sign In / Providers, and turn off Email. Add `http://localhost:5173/**` to the redirect URLs.
+
+Then use two terminals.
 
 Backend:
 

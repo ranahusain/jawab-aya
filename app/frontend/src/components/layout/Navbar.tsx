@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router'
+import { Brand } from '../ui/Brand'
 import { Icon, type IconName } from '../ui/Icon'
-import { Logo } from '../ui/Logo'
 import styles from './Navbar.module.css'
 
 // The Companies tab is added in version 2, together with the scores.
@@ -15,8 +15,7 @@ export function Navbar() {
   return (
     <nav aria-label="Main menu" className={styles.navbar}>
       <Link to="/home" className={styles.brand}>
-        <Logo size={40} />
-        Jawab Aya?
+        <Brand />
       </Link>
       <ul className={styles.links}>
         {pages.map((page) => (

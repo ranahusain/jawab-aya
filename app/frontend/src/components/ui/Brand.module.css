@@ -1,0 +1,35 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.brand svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+@media (min-width: 768px) {
+  .brand {
+    font-size: 25px;
+  }
+
+  .brand svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .small {
+    font-size: 19px;
+  }
+
+  .small svg {
+    width: 30px;
+    height: 30px;
+  }
+}

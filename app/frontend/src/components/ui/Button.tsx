@@ -5,7 +5,7 @@ import styles from './Button.module.css'
 import { Icon, type IconName } from './Icon'
 
 type Look = {
-  variant?: 'primary' | 'dark' | 'outline' | 'danger' | 'dangerOutline'
+  variant?: 'primary' | 'dark' | 'outline' | 'danger' | 'dangerOutline' | 'link'
   size?: 'normal' | 'large'
   fullWidth?: boolean
   icon?: IconName

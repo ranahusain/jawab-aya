@@ -56,14 +56,8 @@
   }
 
   .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    display: block;
     border-radius: 14px;
-    font-size: 25px;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
     text-decoration: none;
   }
 
