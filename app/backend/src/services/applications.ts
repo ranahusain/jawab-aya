@@ -74,7 +74,7 @@ const repeatRows = z.array(
     })),
 )
 
-const listRow = z
+export const listRow = z
   .object({
     id: z.string(),
     role: z.string(),
@@ -164,6 +164,13 @@ export async function saveStatus(db: UserClient, id: string, update: StatusUpdat
 export async function undoStatus(db: UserClient, eventId: number) {
   const { data, error } = await db.rpc('undo_status', { p_event_id: eventId })
   if (error) throw databaseError('Could not undo the status', error)
+  return z.string().parse(data)
+}
+
+// "Not yet" on Home. The answer is the date when we ask again.
+export async function askAgainLater(db: UserClient, id: string) {
+  const { data, error } = await db.rpc('ask_again_later', { p_application_id: id })
+  if (error) throw databaseError('Could not save the answer', error)
   return z.string().parse(data)
 }
 

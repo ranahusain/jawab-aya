@@ -5,6 +5,7 @@ import { Button, LinkButton } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
 import { Logo } from '../../components/ui/Logo'
+import { MessageCard } from '../../components/ui/MessageCard'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Toast } from '../../components/ui/Toast'
 import { sourceLabels } from '../../lib/sources'
@@ -81,12 +82,12 @@ export function ApplicationsPage() {
     return (
       <>
         <PageHeader title="My applications" />
-        <Card className={styles.message}>
+        <MessageCard>
           <Logo size={72} />
           <h2>No applications yet</h2>
           <p>Save the jobs you apply for and find them here in seconds.</p>
           <AddButton fullWidth>Add your first application</AddButton>
-        </Card>
+        </MessageCard>
         <Outlet />
       </>
     )
@@ -161,27 +162,32 @@ export function ApplicationsPage() {
       {isLoading && <LoadingCards />}
 
       {list.isError && !list.data && (
-        <Card className={styles.message}>
+        <MessageCard>
           <h2>We can’t load your applications</h2>
           <p>Check your internet connection.</p>
           <Button fullWidth onClick={() => void list.refetch()}>
             Try again
           </Button>
-        </Card>
+        </MessageCard>
       )}
 
       {isEmpty && (
-        <Card className={styles.message}>
+        <MessageCard>
           <Icon name="search" size={56} />
           <h2>Nothing found</h2>
           <p>{getNothingFound(narrowing)}</p>
           <Button fullWidth onClick={clearFilters}>
             Clear filters
           </Button>
-        </Card>
+        </MessageCard>
       )}
 
-      {applications.length > 0 && <List applications={applications} onStatusChange={(application, status) => change(application, { status })} />}
+      {applications.length > 0 && (
+        <List
+          applications={applications}
+          onStatusChange={(application, status) => change(application, { status })}
+        />
+      )}
 
       {list.hasNextPage && (
         <Button

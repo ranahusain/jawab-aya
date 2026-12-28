@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { HttpError } from '../middleware/errors.js'
 import { requireUser } from '../middleware/requireUser.js'
 import {
+  askAgainLater,
   createApplication,
   deleteApplication,
   findRepeat,
@@ -169,4 +170,9 @@ applicationsRouter.post('/:id/undo', async (req, res) => {
   applicationId.parse(req.params.id)
   const { eventId } = z.object({ eventId: z.number().int().positive() }).parse(req.body)
   res.json({ status: await undoStatus(res.locals.db, eventId) })
+})
+
+applicationsRouter.post('/:id/not-yet', async (req, res) => {
+  const id = applicationId.parse(req.params.id)
+  res.json({ askAgainOn: await askAgainLater(res.locals.db, id) })
 })

@@ -1,44 +1,49 @@
 import { type FormEvent, useState } from 'react'
 import type { Application, StatusUpdate } from '../../api/applications'
-import { Alert } from '../../components/ui/Alert'
-import { Button } from '../../components/ui/Button'
-import { ChoiceGroup } from '../../components/ui/ChoiceGroup'
-import { Dialog } from '../../components/ui/Dialog'
-import { TextField } from '../../components/ui/Field'
+import { Alert } from '../ui/Alert'
+import { Button } from '../ui/Button'
+import { ChoiceGroup } from '../ui/ChoiceGroup'
+import { Dialog } from '../ui/Dialog'
+import { TextField } from '../ui/Field'
 import { interviewParts, today } from '../../lib/dates'
 import { type Status, statuses, statusLabels } from '../../lib/status'
 import { getStatusProblem } from '../../lib/useStatusChange'
 import styles from './StatusDialog.module.css'
 
+type Current = Pick<Application, 'status' | 'interviewAt'> & { date: string }
+
+// "They replied" has fewer choices.
+const replies: Status[] = ['replied', 'interview', 'offer', 'rejected']
+
 type Props = {
   open: boolean
-  application: Application
+  application: Pick<Application, 'companyName' | 'role' | 'dateApplied'>
+  // What is saved now. Without it, the pop-up asks what the company answered.
+  current?: Current
   onClose: () => void
   onSave: (update: StatusUpdate) => Promise<void>
 }
 
-export function StatusDialog({ open, application, onClose, onSave }: Props) {
+export function StatusDialog({ open, application, current, onClose, onSave }: Props) {
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title="Update status"
+      title={current ? 'Update status' : 'What did they say?'}
       subtitle={`${application.companyName}, ${application.role}`}
     >
-      <StatusForm application={application} onSave={onSave} onDone={onClose} />
+      <StatusForm dateApplied={application.dateApplied} current={current} onSave={onSave} onDone={onClose} />
     </Dialog>
   )
 }
 
-type FormProps = Pick<Props, 'application' | 'onSave'> & { onDone: () => void }
+type FormProps = Pick<Props, 'current' | 'onSave'> & { dateApplied: string; onDone: () => void }
 
-function StatusForm({ application, onSave, onDone }: FormProps) {
-  const { status: current, timeline, dateApplied, interviewAt } = application
-  const currentDate = timeline.at(-1)?.date ?? dateApplied
-  const interview = interviewAt ? interviewParts(interviewAt) : undefined
+function StatusForm({ dateApplied, current, onSave, onDone }: FormProps) {
+  const interview = current?.interviewAt ? interviewParts(current.interviewAt) : undefined
 
-  const [status, setStatus] = useState<Status>(current)
-  const [date, setDate] = useState(currentDate)
+  const [status, setStatus] = useState<Status>(current?.status ?? 'replied')
+  const [date, setDate] = useState(current?.date ?? today())
   const [interviewDate, setInterviewDate] = useState(interview?.date ?? '')
   const [interviewTime, setInterviewTime] = useState(interview?.clock ?? '')
   const [errors, setErrors] = useState<{ date?: string; interviewDate?: string; interviewTime?: string }>({})
@@ -48,7 +53,7 @@ function StatusForm({ application, onSave, onDone }: FormProps) {
   function choose(next: Status) {
     setStatus(next)
     // A new status usually happened today.
-    setDate(next === current ? currentDate : today())
+    setDate(next === current?.status ? current.date : today())
     setErrors({})
   }
 
@@ -91,15 +96,18 @@ function StatusForm({ application, onSave, onDone }: FormProps) {
   return (
     <form className={styles.form} onSubmit={(event) => void handleSubmit(event)} noValidate>
       <ChoiceGroup
-        label="New status"
+        label={current ? 'New status' : 'Their answer'}
         inColumns
-        options={statuses.map((value) => ({ value, label: statusLabels[value] }))}
+        options={(current ? statuses : replies).map((value) => ({ value, label: statusLabels[value] }))}
         value={status}
         onChange={choose}
       />
+      {!current && (
+        <p className={styles.hint}>Automatic “we got your application” emails don’t count as a reply.</p>
+      )}
       <TextField
         id="status-date"
-        label="Date of this update"
+        label={current ? 'Date of this update' : 'Reply date'}
         type="date"
         min={dateApplied}
         max={today()}
@@ -131,7 +139,7 @@ function StatusForm({ application, onSave, onDone }: FormProps) {
       )}
       {problem && <Alert>{problem}</Alert>}
       <Button type="submit" fullWidth disabled={isSaving}>
-        {isSaving ? 'Saving…' : 'Save status'}
+        {isSaving ? 'Saving…' : current ? 'Save status' : 'Save reply'}
       </Button>
     </form>
   )

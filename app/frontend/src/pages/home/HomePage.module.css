@@ -1,0 +1,48 @@
+/* One column on a phone. A single card takes the whole width. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 14px;
+}
+
+.loadingText {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.placeholder span {
+  width: 45%;
+  height: 16px;
+  border-radius: 8px;
+  background: #d3d7df;
+  animation: fade 1.4s ease-in-out infinite alternate;
+}
+
+.placeholder span:nth-child(2) {
+  width: 75%;
+  height: 24px;
+}
+
+.placeholder span:nth-child(3) {
+  width: 160px;
+  height: 48px;
+  border-radius: var(--radius-control);
+}
+
+@keyframes fade {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (min-width: 768px) {
+  .columns {
+    gap: 20px;
+  }
+}

@@ -5,7 +5,7 @@ import { AddApplication } from './pages/application/AddApplication'
 import { EditApplication } from './pages/application/EditApplication'
 import { ApplicationsPage } from './pages/applications/ApplicationsPage'
 import { DetailsPage } from './pages/details/DetailsPage'
-import { ComingSoonPage } from './pages/ComingSoonPage'
+import { HomePage } from './pages/home/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { SetupPage } from './pages/setup/SetupPage'
@@ -31,7 +31,7 @@ export const routes: RouteObject[] = [
               // The form opens on top of the page the user came from.
               {
                 path: '/home',
-                element: <ComingSoonPage title="Home" addPath="/home/add" />,
+                Component: HomePage,
                 children: [{ path: 'add', element: <AddApplication backTo="/home" /> }],
               },
               {

@@ -2,6 +2,8 @@ import { type ReactNode, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { type Application, useApplication } from '../../api/applications'
 import { ApiError } from '../../api/client'
+import { FollowUpDialog } from '../../components/application/FollowUpDialog'
+import { StatusDialog } from '../../components/application/StatusDialog'
 import { Button, LinkButton } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
@@ -15,9 +17,7 @@ import { useStatusChange } from '../../lib/useStatusChange'
 import { NotFoundPage } from '../NotFoundPage'
 import { DeleteDialog } from './DeleteDialog'
 import styles from './DetailsPage.module.css'
-import { FollowUpDialog } from './FollowUpDialog'
 import { DetailsCard, JobDescription, Notes, Timeline } from './sections'
-import { StatusDialog } from './StatusDialog'
 import { StatusSummary } from './StatusSummary'
 
 // Continues the sentence "Applied 3 Dec 2026 …".
@@ -65,7 +65,7 @@ export function DetailsPage() {
 type OpenDialog = 'status' | 'message' | 'delete'
 
 function Details({ application }: { application: Application }) {
-  const { companyName, role, status, dateApplied, source } = application
+  const { companyName, role, status, dateApplied, source, interviewAt, timeline: events } = application
   const navigate = useNavigate()
   const isWide = useMediaQuery('(min-width: 768px)')
   const { save, toast, showToast } = useStatusChange()
@@ -79,7 +79,7 @@ function Details({ application }: { application: Application }) {
       onProblem={(message) => showToast({ message })}
     />
   )
-  const timeline = <Timeline events={application.timeline} />
+  const timeline = <Timeline events={events} />
   const description = <JobDescription text={application.jobDescription} />
   const details = <DetailsCard application={application} />
   const notes = <Notes text={application.notes} />
@@ -162,6 +162,7 @@ function Details({ application }: { application: Application }) {
       <StatusDialog
         open={open === 'status'}
         application={application}
+        current={{ status, interviewAt, date: events.at(-1)?.date ?? dateApplied }}
         onClose={close}
         onSave={(update) => save(application, update)}
       />

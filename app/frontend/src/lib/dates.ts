@@ -34,6 +34,11 @@ export function longDate(date: string) {
   return format(date, { day: 'numeric', month: 'long' })
 }
 
+// Sunday 27 December
+export function weekdayAndDate(date: string) {
+  return `${format(date, { weekday: 'long' })} ${longDate(date)}`
+}
+
 function format(date: string, options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(new Date(date))
 }

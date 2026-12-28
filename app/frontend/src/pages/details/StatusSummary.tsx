@@ -1,9 +1,10 @@
-import { type Application, useCalendarFile } from '../../api/applications'
+import type { Application } from '../../api/applications'
 import { useMe } from '../../api/me'
+import { InterviewCard } from '../../components/application/InterviewCard'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
-import { addDays, daysSince, fromToday, interviewParts, longDate, shortDate, today } from '../../lib/dates'
+import { addDays, dateOf, daysSince, fromToday, longDate, today } from '../../lib/dates'
 import styles from './StatusSummary.module.css'
 
 type Props = {
@@ -15,7 +16,6 @@ type Props = {
 // The first card: the interview, or how long the user has been waiting.
 export function StatusSummary({ application, onAddInterview, onProblem }: Props) {
   const { id, status, interviewAt } = application
-  const calendar = useCalendarFile(id)
 
   if (status === 'applied') return <Waiting application={application} />
   if (status !== 'interview') return null
@@ -37,35 +37,10 @@ export function StatusSummary({ application, onAddInterview, onProblem }: Props)
     )
   }
 
-  const { date, weekday, shortWeekday, day, time } = interviewParts(interviewAt)
   return (
-    <Card className={styles.interview} aria-label="Interview">
-      <div className={styles.row}>
-        <div aria-hidden="true" className={styles.date}>
-          <span>{shortWeekday}</span>
-          <span>{day}</span>
-        </div>
-        <div>
-          <p className={styles.label}>Interview</p>
-          <h2>
-            {weekday} {shortDate(date)}, <span>{time}</span>
-          </h2>
-          <p>{fromToday(date)}</p>
-        </div>
-      </div>
-      <Button
-        variant="outline"
-        icon="calendar"
-        disabled={calendar.isPending}
-        onClick={() =>
-          calendar.mutate(undefined, {
-            onError: () => onProblem('We couldn’t make the calendar file. Please try again.'),
-          })
-        }
-      >
-        Add to calendar
-      </Button>
-    </Card>
+    <InterviewCard id={id} interviewAt={interviewAt} label="Interview" onProblem={onProblem}>
+      {fromToday(dateOf(interviewAt))}
+    </InterviewCard>
   )
 }
 

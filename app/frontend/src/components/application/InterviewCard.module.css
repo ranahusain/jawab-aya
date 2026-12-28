@@ -1,0 +1,54 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  flex: none;
+  width: 68px;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.date span {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 42px;
+}
+
+.date span:first-child {
+  background: var(--ink);
+  color: var(--yellow);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.label {
+  color: var(--text-grey);
+  font-weight: 600;
+}
+
+.row h2 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.row h2 span {
+  white-space: nowrap;
+}

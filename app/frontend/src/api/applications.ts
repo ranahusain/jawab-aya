@@ -4,6 +4,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query'
 import type { Source } from '../lib/sources'
 import type { Status } from '../lib/status'
@@ -82,6 +83,12 @@ export type ListFilters = {
   sort?: string
 }
 
+// Home and the lists show totals, so they change with every application.
+function refreshLists(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: ['applications', 'list'] })
+  void queryClient.invalidateQueries({ queryKey: ['applications', 'home'] })
+}
+
 type Answer = { application: Application }
 type ListPage = { applications: ListedApplication[]; total: number; nextPage?: number }
 
@@ -145,7 +152,7 @@ export function useSaveApplication(id?: string) {
     onSuccess: (answer) => {
       queryClient.setQueryData<Answer>(['applications', answer.application.id], answer)
       // Lists and totals are out of date now.
-      void queryClient.invalidateQueries({ queryKey: ['applications', 'list'] })
+      refreshLists(queryClient)
     },
   })
 }
@@ -155,7 +162,7 @@ export function useDeleteApplication(id: string) {
   return useMutation({
     mutationFn: () => api(`/applications/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['applications', 'list'] })
+      refreshLists(queryClient)
     },
   })
 }
