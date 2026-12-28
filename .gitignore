@@ -1,0 +1,19 @@
+# Only the code is shared. Everything else in this folder stays private.
+/*
+!/.gitignore
+!/README.md
+!/app/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# made by tools
+node_modules/
+dist/
+.vercel/
+coverage/
+playwright-report/
+test-results/
+*.log
