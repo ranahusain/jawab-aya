@@ -36,6 +36,16 @@ export type ListProps = {
 }
 
 export function ApplicationsPage() {
+  return (
+    <>
+      <MyApplications />
+      {/* Kept outside the list, so the open form stays when the first application arrives. */}
+      <Outlet />
+    </>
+  )
+}
+
+function MyApplications() {
   // The filters are in the address, so they are still there after a refresh or
   // after going back from an application.
   const [params, setParams] = useSearchParams()
@@ -88,7 +98,6 @@ export function ApplicationsPage() {
           <p>Save the jobs you apply for and find them here in seconds.</p>
           <AddButton fullWidth>Add your first application</AddButton>
         </MessageCard>
-        <Outlet />
       </>
     )
   }
@@ -201,7 +210,6 @@ export function ApplicationsPage() {
       )}
 
       {toast && <Toast {...toast} />}
-      <Outlet />
     </>
   )
 }
