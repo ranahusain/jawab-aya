@@ -2,9 +2,11 @@
 
 A private job application tracker for students and graduates in Pakistan.
 
-**Status:** in progress. The frontend, backend and Supabase are connected. Features come next.
+**Live site:** https://jawab-aya.vercel.app
 
-**Tools:** React, TypeScript, Vite, Node, Express, Supabase (PostgreSQL).
+**Status:** in progress. The frontend, backend and Supabase are connected and online. Features come next.
+
+**Tools:** React, TypeScript, Vite, Node, Express, Supabase (PostgreSQL), Vercel.
 
 ## Folders
 
