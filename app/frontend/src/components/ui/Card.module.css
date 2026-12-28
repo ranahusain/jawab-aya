@@ -1,0 +1,17 @@
+.card {
+  padding: 20px 22px;
+  border-radius: var(--radius-card);
+}
+
+.glass {
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+.yellow {
+  background: var(--yellow);
+  box-shadow: 0 10px 28px rgb(23 25 31 / 13%);
+}

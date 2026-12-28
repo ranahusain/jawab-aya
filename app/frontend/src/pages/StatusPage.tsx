@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '../api/client'
 import { getHealth } from '../api/health'
-import { Logo } from '../components/Logo'
+import { Logo } from '../components/ui/Logo'
 import styles from './StatusPage.module.css'
 
 // A temporary page that shows the frontend and backend can talk to each other.

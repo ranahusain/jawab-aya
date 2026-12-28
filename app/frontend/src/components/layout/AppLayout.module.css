@@ -1,0 +1,89 @@
+.layout {
+  position: relative;
+  min-height: 100dvh;
+}
+
+.shapes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.shapes > span {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.yellow {
+  top: -70px;
+  left: -130px;
+  width: 260px;
+  height: 260px;
+  background: var(--yellow);
+}
+
+.grey {
+  top: 300px;
+  right: -110px;
+  width: 270px;
+  height: 270px;
+  background: var(--shape-grey);
+}
+
+.light {
+  bottom: -30px;
+  left: -60px;
+  width: 330px;
+  height: 330px;
+  background: var(--yellow-light);
+}
+
+.inner {
+  position: relative;
+}
+
+/* The space at the bottom keeps content clear of the floating menu. */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 16px calc(116px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .yellow {
+    top: -170px;
+    left: -150px;
+    width: 460px;
+    height: 460px;
+  }
+
+  .grey {
+    top: 200px;
+    right: -150px;
+    width: 560px;
+    height: 560px;
+  }
+
+  .light {
+    bottom: -92px;
+    left: 260px;
+    width: 420px;
+    height: 420px;
+  }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    box-sizing: content-box;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px clamp(16px, 4vw, 56px) 44px;
+  }
+
+  .main {
+    gap: 20px;
+    padding: 0;
+  }
+}

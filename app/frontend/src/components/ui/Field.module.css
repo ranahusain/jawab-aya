@@ -1,0 +1,65 @@
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.box {
+  position: relative;
+}
+
+.control {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+  appearance: none;
+}
+
+.control::placeholder {
+  color: #5c6373;
+  opacity: 1;
+}
+
+.control[aria-invalid='true'] {
+  border: 2px solid var(--danger);
+}
+
+.withIcon {
+  padding-right: 48px;
+}
+
+.area {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.icon {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  pointer-events: none;
+}
+
+.hint,
+.error {
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.hint {
+  color: var(--text-grey);
+}
+
+.error {
+  color: var(--danger-text);
+  font-weight: 700;
+}

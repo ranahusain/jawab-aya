@@ -1,5 +1,9 @@
-import { StatusPage } from './pages/StatusPage'
+import { createBrowserRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { routes } from './routes'
+
+const router = createBrowserRouter(routes)
 
 export function App() {
-  return <StatusPage />
+  return <RouterProvider router={router} />
 }

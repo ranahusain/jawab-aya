@@ -1,0 +1,46 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 13px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.applied {
+  background: #fff;
+  color: #3d4350;
+}
+
+.replied {
+  background: #dce9ff;
+  color: #0b4a9e;
+}
+
+.interview {
+  background: #eadffb;
+  color: #5b2a9d;
+}
+
+.offer {
+  background: #d5f1de;
+  color: #14613a;
+}
+
+.rejected {
+  background: #fbe0dc;
+  color: #8f2a1e;
+}
+
+.no_reply {
+  background: #4a5060;
+  color: #fff;
+}
+
+.withdrawn {
+  background: #f1f2f5;
+  color: #535a69;
+}

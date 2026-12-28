@@ -1,0 +1,38 @@
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: calc(104px + env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 10px 8px 18px;
+  border-radius: 16px;
+  background: var(--ink);
+  box-shadow: 0 12px 30px rgb(23 25 31 / 35%);
+  color: #fff;
+  font-weight: 600;
+}
+
+.action {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+@media (min-width: 768px) {
+  .toast {
+    right: auto;
+    bottom: 28px;
+    left: 50%;
+    min-width: 380px;
+    transform: translateX(-50%);
+  }
+}

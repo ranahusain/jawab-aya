@@ -5,8 +5,20 @@
   --mist: #f1f2f5;
   --shape-grey: #c5cad4;
   --text-grey: #3d4350;
+  --field-border: #7d8494;
+  --line: rgb(23 25 31 / 18%);
+
+  --danger: #a33327;
+  --danger-text: #7d2419;
+  --disabled: #dfe2e8;
+  --disabled-text: #535a69;
 
   --glass: rgb(255 255 255 / 52%);
+  --glass-strong: rgb(255 255 255 / 93%);
   --glass-border: rgb(255 255 255 / 95%);
-  --glass-shadow: 0 10px 28px rgb(23 25 31 / 13%);
+  --glass-blur: blur(16px) saturate(1.5);
+  --glass-shadow: 0 10px 28px rgb(23 25 31 / 13%), inset 0 1px 0 #fff;
+
+  --radius-card: 22px;
+  --radius-control: 12px;
 }
