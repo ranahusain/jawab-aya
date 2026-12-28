@@ -18,6 +18,11 @@
   gap: 8px;
 }
 
+.columns {
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+}
+
 .option {
   position: relative;
   display: flex;

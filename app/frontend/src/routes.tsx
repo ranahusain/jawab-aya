@@ -2,8 +2,9 @@ import type { RouteObject } from 'react-router'
 import { RequireProfile, RequireSession } from './auth/guards'
 import { AppLayout } from './components/layout/AppLayout'
 import { AddApplication } from './pages/application/AddApplication'
-import { ApplicationPage } from './pages/application/ApplicationPage'
+import { EditApplication } from './pages/application/EditApplication'
 import { ApplicationsPage } from './pages/applications/ApplicationsPage'
+import { DetailsPage } from './pages/details/DetailsPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -38,7 +39,11 @@ export const routes: RouteObject[] = [
                 element: <ApplicationsPage />,
                 children: [{ path: 'new', element: <AddApplication backTo="/applications" /> }],
               },
-              { path: '/applications/:id', Component: ApplicationPage },
+              {
+                path: '/applications/:id',
+                Component: DetailsPage,
+                children: [{ path: 'edit', Component: EditApplication }],
+              },
               { path: '/settings', Component: SettingsPage },
             ],
           },

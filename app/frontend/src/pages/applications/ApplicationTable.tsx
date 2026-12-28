@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Icon } from '../../components/ui/Icon'
 import { shortDate } from '../../lib/dates'
 import { sourceLabels } from '../../lib/sources'
@@ -9,6 +9,8 @@ import { StatusButton } from './StatusButton'
 
 // The list on the web.
 export function ApplicationTable({ applications, onStatusChange }: ListProps) {
+  // Lets the application page go back to the same filters.
+  const { search } = useLocation()
   return (
     <div className={styles.box}>
       <table className={styles.table}>
@@ -29,7 +31,7 @@ export function ApplicationTable({ applications, onStatusChange }: ListProps) {
             return (
               <tr key={id}>
                 <td>
-                  <Link to={`/applications/${id}`} className={styles.link}>
+                  <Link to={`/applications/${id}`} state={{ listSearch: search }} className={styles.link}>
                     {companyName}
                   </Link>
                 </td>

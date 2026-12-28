@@ -8,6 +8,7 @@ const messages: Record<string, { status: number; message: string }> = {
   company_not_found: { status: 400, message: 'Choose the company again' },
   date_in_future: { status: 400, message: 'The date can’t be in the future' },
   application_not_found: { status: 404, message: 'This application doesn’t exist' },
+  date_after_status: { status: 400, message: 'This date is after a later entry in the timeline' },
   status_before_application: { status: 400, message: 'The date can’t be before you applied' },
   too_many_status_changes: { status: 400, message: 'The status was changed too many times' },
   status_not_found: { status: 409, message: 'This change was already undone' },

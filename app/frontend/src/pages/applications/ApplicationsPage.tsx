@@ -15,7 +15,7 @@ import { ApplicationCards } from './ApplicationCards'
 import styles from './ApplicationsPage.module.css'
 import { ApplicationTable } from './ApplicationTable'
 import { FilterSelect } from './FilterSelect'
-import { useStatusChange } from './useStatusChange'
+import { useStatusChange } from '../../lib/useStatusChange'
 
 const dateLabels = { week: 'Last 7 days', month: 'Last 30 days', older: 'Older than 30 days' }
 
@@ -181,7 +181,7 @@ export function ApplicationsPage() {
         </Card>
       )}
 
-      {applications.length > 0 && <List applications={applications} onStatusChange={change} />}
+      {applications.length > 0 && <List applications={applications} onStatusChange={(application, status) => change(application, { status })} />}
 
       {list.hasNextPage && (
         <Button

@@ -23,7 +23,7 @@ export class ApiError extends Error {
 type Options = { method?: string; body?: unknown; signal?: AbortSignal }
 
 // Every request to the backend goes through this function.
-export async function api<T>(path: string, { method = 'GET', body, signal }: Options = {}): Promise<T> {
+async function send(path: string, { method = 'GET', body, signal }: Options = {}) {
   // Supabase renews the login token when it is old.
   const { data } = await auth.getSession()
   const headers = new Headers()
@@ -36,10 +36,27 @@ export async function api<T>(path: string, { method = 'GET', body, signal }: Opt
     body: body === undefined ? undefined : JSON.stringify(body),
     signal,
   })
-  if (response.ok) return (await response.json()) as T
+  if (response.ok) return response
 
   // The login is no longer valid, so go back to the Welcome page.
   if (response.status === 401) await signOut()
   const answer = (await response.json().catch(() => null)) as Refusal | null
   throw new ApiError(response.status, answer ?? {})
+}
+
+export async function api<T>(path: string, options?: Options) {
+  const response = await send(path, options)
+  return (await response.json()) as T
+}
+
+// Saves a file from the backend on the user's device.
+export async function download(path: string, fileName: string) {
+  const response = await send(path)
+  const address = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = address
+  link.download = fileName
+  link.click()
+  // Some browsers need the address a little longer than the click.
+  setTimeout(() => URL.revokeObjectURL(address), 60_000)
 }

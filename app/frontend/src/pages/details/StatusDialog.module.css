@@ -1,0 +1,20 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.interview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 8px 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.interview p {
+  grid-column: 1 / -1;
+  color: var(--text-grey);
+  font-size: 15px;
+}

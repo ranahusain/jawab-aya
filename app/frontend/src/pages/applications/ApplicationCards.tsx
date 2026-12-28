@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Icon } from '../../components/ui/Icon'
 import { shortDate } from '../../lib/dates'
 import { sourceLabels } from '../../lib/sources'
@@ -9,6 +9,8 @@ import { StatusButton } from './StatusButton'
 
 // The list on a phone.
 export function ApplicationCards({ applications, onStatusChange }: ListProps) {
+  // Lets the application page go back to the same filters.
+  const { search } = useLocation()
   return (
     <ul className={styles.list}>
       {applications.map((application) => {
@@ -19,7 +21,7 @@ export function ApplicationCards({ applications, onStatusChange }: ListProps) {
         return (
           <li key={id} className={styles.card}>
             <div className={styles.top}>
-              <Link to={`/applications/${id}`} className={styles.link}>
+              <Link to={`/applications/${id}`} state={{ listSearch: search }} className={styles.link}>
                 <strong>{companyName}</strong>
                 <span>{role}</span>
               </Link>

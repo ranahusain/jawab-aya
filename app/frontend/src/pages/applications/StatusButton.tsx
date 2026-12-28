@@ -1,7 +1,8 @@
-import { type KeyboardEvent, type ToggleEvent, useId, useRef, useState } from 'react'
+import { type KeyboardEvent, useState } from 'react'
 import type { ListedApplication } from '../../api/applications'
 import { Dialog } from '../../components/ui/Dialog'
 import { Icon } from '../../components/ui/Icon'
+import { Popover } from '../../components/ui/Popover'
 import { StatusPill } from '../../components/ui/StatusPill'
 import { type Status, statuses } from '../../lib/status'
 import styles from './StatusButton.module.css'
@@ -15,64 +16,45 @@ type Props = {
 
 // The status label. Pressing it lets the user change the status.
 export function StatusButton({ application, onChange, asMenu = false }: Props) {
-  const menuId = useId()
-  const button = useRef<HTMLButtonElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const { status, companyName, role } = application
 
-  function choose(next: Status) {
-    if (asMenu) menu.current?.hidePopover()
-    else setOpen(false)
+  const look = {
+    type: 'button',
+    className: styles.button,
+    'aria-label': `Change status of ${companyName}, ${role}`,
+    children: <StatusPill status={status} icon="down" />,
+  } as const
+
+  function choose(next: Status, close: () => void) {
+    close()
     if (next !== status) onChange(next)
   }
 
-  // Puts the menu under the button, or above it when there is no space.
-  function placeMenu(event: ToggleEvent<HTMLDivElement>) {
-    if (event.newState !== 'open' || !button.current) return
-    const box = button.current.getBoundingClientRect()
-    const height = 7 * 50 + 18
-    const below = box.bottom + 6
-    const top = below + height > window.innerHeight ? Math.max(8, box.top - height - 6) : below
-    event.currentTarget.style.top = `${top + window.scrollY}px`
-    event.currentTarget.style.left = `${box.left - 8 + window.scrollX}px`
+  if (asMenu) {
+    return (
+      <Popover
+        label="Update status"
+        width={220}
+        height={statuses.length * 50 + 18}
+        button={(props) => <button {...look} {...props} />}
+      >
+        {(close) => <StatusList current={status} onChoose={(next) => choose(next, close)} />}
+      </Popover>
+    )
   }
 
   return (
     <>
-      <button
-        ref={button}
-        type="button"
-        className={styles.button}
-        aria-label={`Change status of ${companyName}, ${role}`}
-        aria-haspopup="dialog"
-        {...(asMenu ? { popoverTarget: menuId } : { onClick: () => setOpen(true) })}
+      <button {...look} aria-haspopup="dialog" onClick={() => setOpen(true)} />
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Update status"
+        subtitle={`${companyName}, ${role}`}
       >
-        <StatusPill status={status} icon="down" />
-      </button>
-      {asMenu ? (
-        <div
-          ref={menu}
-          id={menuId}
-          popover="auto"
-          role="dialog"
-          aria-label="Update status"
-          className={styles.menu}
-          onBeforeToggle={placeMenu}
-          onToggle={(event) => setOpen(event.newState === 'open')}
-        >
-          {open && <StatusList current={status} onChoose={choose} />}
-        </div>
-      ) : (
-        <Dialog
-          open={open}
-          onClose={() => setOpen(false)}
-          title="Update status"
-          subtitle={`${companyName}, ${role}`}
-        >
-          <StatusList current={status} onChoose={choose} />
-        </Dialog>
-      )}
+        <StatusList current={status} onChoose={(next) => choose(next, () => setOpen(false))} />
+      </Dialog>
     </>
   )
 }

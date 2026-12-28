@@ -36,6 +36,9 @@ const icons = {
   trash: <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" />,
   up: <path d="M6 15l6-6 6 6" />,
   company: <path d="M4 21V4h10v17M14 10h6v11M2 21h20M8 8h2M8 12h2M8 16h2" />,
+  back: <path d="M14.5 5.5L8 12l6.5 6.5" />,
+  edit: <path d="M4 20l1-4.5L16 4.5 19.5 8 8.5 19z" />,
+  more: <path d="M5 12h.1M12 12h.1M19 12h.1" strokeWidth="3.5" />,
   lock: (
     <>
       <rect x="5" y="11" width="14" height="10" rx="2" />

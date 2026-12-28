@@ -3,13 +3,16 @@ import { z } from 'zod'
 import { HttpError } from '../middleware/errors.js'
 import { requireUser } from '../middleware/requireUser.js'
 import {
-  addStatus,
   createApplication,
+  deleteApplication,
   findRepeat,
   getApplication,
   listApplications,
+  saveStatus,
   undoStatus,
+  updateApplication,
 } from '../services/applications.js'
+import { makeCalendarFile } from '../services/calendar.js'
 import { daysAgo } from '../services/dates.js'
 
 export const applicationsRouter = Router()
@@ -19,9 +22,14 @@ applicationsRouter.use(requireUser)
 const sources = z.enum(['linkedin', 'rozee', 'email', 'company_website', 'referral', 'other'])
 const statuses = z.enum(['applied', 'replied', 'interview', 'offer', 'rejected', 'no_reply', 'withdrawn'])
 
+const notFound = () => new HttpError(404, 'This application doesn’t exist')
+
 const applicationId = z.uuid().catch(() => {
-  throw new HttpError(404, 'This application doesn’t exist')
+  throw notFound()
 })
+
+const date = (message: string) =>
+  z.iso.date(message).refine((value) => value >= '2000-01-01', 'Enter a date after 1999')
 
 const listQuery = z.object({
   search: z.string().trim().max(120).optional(),
@@ -76,13 +84,11 @@ const jobLink = z
   .transform((text) => text || undefined)
   .optional()
 
-const newApplicationBody = z.object({
+const formBody = z.object({
   companyId: z.uuid().optional(),
   companyName: z.string().trim().min(1, 'Enter the company name').max(120, 'Use 120 characters or fewer'),
   role: z.string().trim().min(1, 'Enter the role you applied for').max(120, 'Use 120 characters or fewer'),
-  dateApplied: z.iso
-    .date('Enter the date you applied')
-    .refine((date) => date >= '2000-01-01', 'Enter a date after 1999'),
+  dateApplied: date('Enter the date you applied'),
   type: z.enum(['job', 'internship']).optional(),
   source: sources.optional(),
   pay: z.enum(['paid', 'unpaid', 'not_sure']).optional(),
@@ -97,8 +103,15 @@ const newApplicationBody = z.object({
   cvLabel: optionalText(60),
   contact: optionalText(120),
   notes: optionalText(5000),
-  // Sent after the user has seen the repeat warning.
-  saveAnyway: z.boolean().optional(),
+})
+
+// saveAnyway is sent after the user has seen the repeat warning.
+const newApplicationBody = formBody.extend({ saveAnyway: z.boolean().optional() })
+
+const statusBody = z.object({
+  status: statuses,
+  happenedOn: date('Enter the date of this update').optional(),
+  interviewAt: z.iso.datetime({ offset: true, error: 'Enter the interview date and time' }).nullable().optional(),
 })
 
 applicationsRouter.post('/', async (req, res) => {
@@ -119,14 +132,37 @@ applicationsRouter.post('/', async (req, res) => {
 
 applicationsRouter.get('/:id', async (req, res) => {
   const application = await getApplication(res.locals.db, applicationId.parse(req.params.id))
-  if (!application) throw new HttpError(404, 'This application doesn’t exist')
+  if (!application) throw notFound()
   res.json({ application })
+})
+
+// The whole form is sent, so an empty value clears the old one.
+applicationsRouter.put('/:id', async (req, res) => {
+  const id = applicationId.parse(req.params.id)
+  await updateApplication(res.locals.db, id, formBody.parse(req.body))
+  res.json({ application: await getApplication(res.locals.db, id) })
+})
+
+applicationsRouter.delete('/:id', async (req, res) => {
+  const isDeleted = await deleteApplication(res.locals.db, applicationId.parse(req.params.id))
+  if (!isDeleted) throw notFound()
+  res.json({ deleted: true })
+})
+
+applicationsRouter.get('/:id/calendar', async (req, res) => {
+  const application = await getApplication(res.locals.db, applicationId.parse(req.params.id))
+  if (!application) throw notFound()
+  const { interviewAt } = application
+  if (!interviewAt) throw new HttpError(404, 'This application has no interview time')
+  res
+    .type('text/calendar')
+    .attachment('interview.ics')
+    .send(makeCalendarFile({ ...application, interviewAt }))
 })
 
 applicationsRouter.post('/:id/status', async (req, res) => {
   const id = applicationId.parse(req.params.id)
-  const { status } = z.object({ status: statuses }).parse(req.body)
-  res.status(201).json({ eventId: await addStatus(res.locals.db, id, status) })
+  res.json(await saveStatus(res.locals.db, id, statusBody.parse(req.body)))
 })
 
 applicationsRouter.post('/:id/undo', async (req, res) => {

@@ -7,44 +7,73 @@ import {
 } from '@tanstack/react-query'
 import type { Source } from '../lib/sources'
 import type { Status } from '../lib/status'
-import { api } from './client'
+import { api, download } from './client'
 
-export type Application = {
+export type JobType = 'job' | 'internship'
+export type Pay = 'paid' | 'unpaid' | 'not_sure'
+
+// One row in the list.
+export type ListedApplication = {
   id: string
+  companyName: string
   role: string
   dateApplied: string
+  source: Source | null
   status: Status
+  // The day of the current status.
+  statusOn: string
+  interviewAt: string | null
+}
+
+// Everything about one application.
+export type Application = {
+  id: string
+  companyId: string
   companyName: string
-  companyCity: string | null
+  role: string
+  dateApplied: string
+  type: JobType | null
+  source: Source | null
+  pay: Pay | null
+  monthlyAmount: number | null
+  jobLink: string | null
+  jobDescription: string | null
+  cvLabel: string | null
+  contact: string | null
+  notes: string | null
+  status: Status
+  interviewAt: string | null
+  // Set when the user said "Not yet". Otherwise it follows the reminder days.
+  askAgainOn: string | null
+  timeline: { id: number; status: Status; date: string }[]
 }
 
 export type Repeat = Pick<Application, 'id' | 'role' | 'companyName' | 'dateApplied'>
 
-export type NewApplication = {
+export type ApplicationValues = {
   companyId?: string
   companyName: string
   role: string
   dateApplied: string
-  type?: 'job' | 'internship'
+  type?: JobType
   source?: Source
-  pay?: 'paid' | 'unpaid' | 'not_sure'
+  pay?: Pay
   monthlyAmount?: number
   jobLink: string
   jobDescription: string
   cvLabel: string
   contact: string
   notes: string
-  saveAnyway: boolean
+  saveAnyway?: boolean
 }
 
-export type ListedApplication = Application & {
-  source: Source | null
-  // The day of the current status.
-  statusOn: string
-  interviewAt: string | null
+export type StatusUpdate = {
+  status: Status
+  happenedOn?: string
+  // null clears the time. Leaving it out keeps the old one.
+  interviewAt?: string | null
 }
 
-// The names match the address of the page, such as ?status=applied.
 export type ListFilters = {
   search?: string
   status?: string
@@ -70,11 +99,14 @@ export function useApplications(filters: ListFilters) {
   })
 }
 
-export function useChangeStatus() {
+export function useSaveStatus() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: Status }) =>
-      api<{ eventId: number }>(`/applications/${id}/status`, { method: 'POST', body: { status } }),
+    mutationFn: ({ id, update }: { id: string; update: StatusUpdate }) =>
+      api<{ eventId: number | null; status: Status }>(`/applications/${id}/status`, {
+        method: 'POST',
+        body: update,
+      }),
     // Not waited for, so the message shows at once.
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['applications'] })
@@ -102,15 +134,32 @@ export function useApplication(id: string) {
   })
 }
 
-export function useAddApplication() {
+// Adds a new application, or changes the one with this id.
+export function useSaveApplication(id?: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (application: NewApplication) =>
-      api<Answer>('/applications', { method: 'POST', body: application }),
-    onSuccess: async (answer) => {
-      // Lists and totals are out of date now.
-      await queryClient.invalidateQueries({ queryKey: ['applications'] })
+    mutationFn: (values: ApplicationValues) =>
+      id
+        ? api<Answer>(`/applications/${id}`, { method: 'PUT', body: values })
+        : api<Answer>('/applications', { method: 'POST', body: values }),
+    onSuccess: (answer) => {
       queryClient.setQueryData<Answer>(['applications', answer.application.id], answer)
+      // Lists and totals are out of date now.
+      void queryClient.invalidateQueries({ queryKey: ['applications', 'list'] })
     },
   })
+}
+
+export function useDeleteApplication(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => api(`/applications/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['applications', 'list'] })
+    },
+  })
+}
+
+export function useCalendarFile(id: string) {
+  return useMutation({ mutationFn: () => download(`/applications/${id}/calendar`, 'interview.ics') })
 }

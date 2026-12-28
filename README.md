@@ -4,7 +4,7 @@ A private job application tracker for students and graduates in Pakistan.
 
 **Live site:** https://jawab-aya.vercel.app
 
-**Status:** in progress. The frontend, backend and Supabase are connected and online. Google login, first-time setup, the privacy rules, adding an application and the list of applications are built. The application details page comes next.
+**Status:** in progress. The frontend, backend and Supabase are connected and online. Google login, first-time setup, the privacy rules, adding an application, the list of applications and the details page are built. Home comes next.
 
 **Tools:** React, TypeScript, Vite, Node, Express, Supabase (PostgreSQL), Vercel.
 
@@ -68,4 +68,4 @@ Then open http://localhost:5173.
 
 - `app/backend`: `npm test` and `npm run typecheck`
 - `app/frontend`: `npm run build`
-- Database: run `app/supabase/tests/tracker_test.sql` in the Supabase SQL editor. The result should be `ALL PASSED`
+- Database: run each file in `app/supabase/tests` in the Supabase SQL editor. The result should be `ALL PASSED`

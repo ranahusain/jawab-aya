@@ -1,5 +1,12 @@
 import { type FormEvent, useRef, useState } from 'react'
-import { type Application, type NewApplication, type Repeat, useAddApplication } from '../../api/applications'
+import {
+  type Application,
+  type ApplicationValues,
+  type JobType,
+  type Pay,
+  type Repeat,
+  useSaveApplication,
+} from '../../api/applications'
 import { ApiError } from '../../api/client'
 import { Alert } from '../../components/ui/Alert'
 import { Button, LinkButton } from '../../components/ui/Button'
@@ -15,9 +22,9 @@ const emptyForm = {
   company: { name: '' } as CompanyChoice,
   role: '',
   dateApplied: '',
-  type: null as 'job' | 'internship' | null,
+  type: null as JobType | null,
   source: '' as Source | '',
-  pay: null as 'paid' | 'unpaid' | 'not_sure' | null,
+  pay: null as Pay | null,
   monthlyAmount: '',
   jobLink: '',
   jobDescription: '',
@@ -30,18 +37,35 @@ type Form = typeof emptyForm
 type TextName = { [Name in keyof Form]: Form[Name] extends string ? Name : never }[keyof Form]
 type Errors = Record<string, string | undefined>
 
+const fill = (saved: Application): Form => ({
+  company: { id: saved.companyId, name: saved.companyName },
+  role: saved.role,
+  dateApplied: saved.dateApplied,
+  type: saved.type,
+  source: saved.source ?? '',
+  pay: saved.pay,
+  monthlyAmount: saved.monthlyAmount?.toLocaleString('en') ?? '',
+  jobLink: saved.jobLink ?? '',
+  jobDescription: saved.jobDescription ?? '',
+  cvLabel: saved.cvLabel ?? '',
+  contact: saved.contact ?? '',
+  notes: saved.notes ?? '',
+})
+
 type Props = {
+  // The application to change. Without it, the form adds a new one.
+  saved?: Application
   onSaved: (application: Application) => void
   // Tells the page that closing would lose something.
   onEdit: () => void
 }
 
-export function ApplicationForm({ onSaved, onEdit }: Props) {
-  const [form, setForm] = useState<Form>(() => ({ ...emptyForm, dateApplied: today() }))
+export function ApplicationForm({ saved, onSaved, onEdit }: Props) {
+  const [form, setForm] = useState<Form>(() => (saved ? fill(saved) : { ...emptyForm, dateApplied: today() }))
   const [errors, setErrors] = useState<Errors>({})
-  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(Boolean(saved))
   const [repeat, setRepeat] = useState<Repeat>()
-  const add = useAddApplication()
+  const request = useSaveApplication(saved?.id)
   // Changes at once, so very fast clicks can't save the same thing twice.
   const isSaving = useRef(false)
 
@@ -83,7 +107,7 @@ export function ApplicationForm({ onSaved, onEdit }: Props) {
       return
     }
 
-    const application: NewApplication = {
+    const values: ApplicationValues = {
       companyId: form.company.id,
       companyName: form.company.name,
       role: form.role,
@@ -99,11 +123,12 @@ export function ApplicationForm({ onSaved, onEdit }: Props) {
       cvLabel: form.cvLabel,
       contact: form.contact,
       notes: form.notes,
-      saveAnyway,
+      // Only a new application can be a repeat.
+      saveAnyway: saved ? undefined : saveAnyway,
     }
 
     isSaving.current = true
-    add.mutate(application, {
+    request.mutate(values, {
       onSettled: () => {
         isSaving.current = false
       },
@@ -121,7 +146,7 @@ export function ApplicationForm({ onSaved, onEdit }: Props) {
     if (!repeat) save(false)
   }
 
-  const problem = add.error && getProblem(add.error)
+  const problem = request.error && getProblem(request.error)
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate data-application-form>
@@ -138,7 +163,7 @@ export function ApplicationForm({ onSaved, onEdit }: Props) {
           min="2000-01-01"
           max={today()}
           required
-          hint="Today is already filled in."
+          hint={saved ? undefined : 'Today is already filled in.'}
           {...text('dateApplied')}
         />
         <button
@@ -155,6 +180,7 @@ export function ApplicationForm({ onSaved, onEdit }: Props) {
           <>
             <p className={styles.note}>All of these are optional.</p>
             <ChoiceGroup
+              id="type"
               label="Type"
               value={form.type}
               onChange={(type) => change({ type })}
@@ -172,6 +198,7 @@ export function ApplicationForm({ onSaved, onEdit }: Props) {
               ))}
             </SelectField>
             <ChoiceGroup
+              id="pay"
               label="Pay"
               value={form.pay}
               onChange={(pay) => change({ pay })}
@@ -238,14 +265,14 @@ export function ApplicationForm({ onSaved, onEdit }: Props) {
               <LinkButton variant="dark" to={`/applications/${repeat.id}`}>
                 View it
               </LinkButton>
-              <Button variant="outline" disabled={add.isPending} onClick={() => save(true)}>
-                {add.isPending ? 'Saving…' : 'Save anyway'}
+              <Button variant="outline" disabled={request.isPending} onClick={() => save(true)}>
+                {request.isPending ? 'Saving…' : 'Save anyway'}
               </Button>
             </div>
           </>
         ) : (
-          <Button type="submit" size="large" fullWidth disabled={add.isPending}>
-            {add.isPending ? 'Saving…' : 'Save application'}
+          <Button type="submit" size="large" fullWidth disabled={request.isPending}>
+            {request.isPending ? 'Saving…' : saved ? 'Save changes' : 'Save application'}
           </Button>
         )}
       </div>

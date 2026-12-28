@@ -1,0 +1,130 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  margin: -14px 0 -10px;
+  padding: 0 4px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.loading {
+  padding: 12px 4px;
+  font-weight: 700;
+}
+
+.problem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.problem h1 {
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 4px;
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.name h1 {
+  min-width: 0;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.role {
+  margin: 4px 0 2px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions > * {
+  padding: 0 14px;
+}
+
+.main {
+  box-shadow: 0 10px 24px rgb(23 25 31 / 16%);
+}
+
+.menuButton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.menuButton:hover {
+  background: var(--mist);
+}
+
+.menuButton:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.menuButton[data-danger] {
+  color: #8f2a1e;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.columns > div {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .back {
+    margin-top: 0;
+  }
+
+  .name h1 {
+    font-size: 44px;
+  }
+}

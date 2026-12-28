@@ -6,18 +6,51 @@ import { database, json, makeToken, useFakeSupabase } from './fakeSupabase.js'
 const id = '00000000-0000-4000-8000-000000000001'
 const row = {
   id,
+  company_id: 'company-a',
   role: 'React intern',
   date_applied: '2026-12-03',
-  status: 'applied',
-  companies: { name: 'Company A', city: 'Lahore' },
+  type: 'internship',
+  source: 'linkedin',
+  pay: 'paid',
+  monthly_amount: 60000,
+  job_link: null,
+  job_description: null,
+  cv_label: 'CV v2',
+  contact: null,
+  notes: null,
+  status: 'interview',
+  interview_at: '2026-12-29T06:00:00+00:00',
+  ask_again_on: null,
+  companies: { name: 'Company A' },
+  status_events: [
+    { id: 3, status: 'interview', happened_on: '2026-12-16' },
+    { id: 4, status: 'replied', happened_on: '2026-12-14' },
+    { id: 1, status: 'applied', happened_on: '2026-12-03' },
+  ],
 }
 const application = {
   id,
+  companyId: 'company-a',
+  companyName: 'Company A',
   role: 'React intern',
   dateApplied: '2026-12-03',
-  status: 'applied',
-  companyName: 'Company A',
-  companyCity: 'Lahore',
+  type: 'internship',
+  source: 'linkedin',
+  pay: 'paid',
+  monthlyAmount: 60000,
+  jobLink: null,
+  jobDescription: null,
+  cvLabel: 'CV v2',
+  contact: null,
+  notes: null,
+  status: 'interview',
+  interviewAt: '2026-12-29T06:00:00+00:00',
+  askAgainOn: null,
+  timeline: [
+    { id: 1, status: 'applied', date: '2026-12-03' },
+    { id: 4, status: 'replied', date: '2026-12-14' },
+    { id: 3, status: 'interview', date: '2026-12-16' },
+  ],
 }
 const valid = { companyName: 'Company A', role: 'React intern', dateApplied: '2026-12-03' }
 
@@ -239,12 +272,34 @@ describe('changing the status', () => {
   const send = (path: string, body: object) =>
     request(app).post(`/api/applications/${path}`).set('Authorization', login()).send(body)
 
+  const saved = (event_id: number | null, current_status: string) => json([{ event_id, current_status }])
+
   it('adds a status and says how to undo it', async () => {
-    database.mockReturnValue(json(7))
+    database.mockReturnValue(saved(7, 'replied'))
     const res = await send(`${id}/status`, { status: 'replied' })
-    expect(res.status).toBe(201)
-    expect(res.body).toEqual({ eventId: 7 })
-    expect(sentTo('add_status')).toEqual({ p_application_id: id, p_status: 'replied' })
+    expect(res.body).toEqual({ eventId: 7, status: 'replied' })
+    expect(sentTo('save_status')).toEqual({
+      p_application_id: id,
+      p_status: 'replied',
+      p_change_interview: false,
+    })
+  })
+
+  it('saves the date and the interview time', async () => {
+    database.mockReturnValue(saved(null, 'interview'))
+    const body = { status: 'interview', happenedOn: '2026-12-16', interviewAt: '2026-12-29T11:00:00+05:00' }
+    expect((await send(`${id}/status`, body)).body).toEqual({ eventId: null, status: 'interview' })
+    expect(sentTo('save_status')).toMatchObject({
+      p_happened_on: '2026-12-16',
+      p_interview_at: '2026-12-29T11:00:00+05:00',
+      p_change_interview: true,
+    })
+  })
+
+  it('can clear the interview time', async () => {
+    database.mockReturnValue(saved(8, 'interview'))
+    await send(`${id}/status`, { status: 'interview', interviewAt: null })
+    expect(sentTo('save_status')).toMatchObject({ p_interview_at: null, p_change_interview: true })
   })
 
   it('undoes a status', async () => {
@@ -256,6 +311,9 @@ describe('changing the status', () => {
 
   it('refuses wrong values', async () => {
     expect((await send(`${id}/status`, { status: 'maybe' })).status).toBe(400)
+    expect((await send(`${id}/status`, { status: 'offer', happenedOn: '16 Dec' })).status).toBe(400)
+    // Without a time zone we can't know the exact moment.
+    expect((await send(`${id}/status`, { status: 'interview', interviewAt: '2026-12-29T11:00' })).status).toBe(400)
     expect((await send('abc/status', { status: 'replied' })).status).toBe(404)
     expect((await send(`${id}/undo`, { eventId: '7' })).status).toBe(400)
     expect(database).not.toHaveBeenCalled()
@@ -267,5 +325,80 @@ describe('changing the status', () => {
   ])('explains the database answer %s', async (code, status) => {
     database.mockReturnValue(json({ code: 'P0001', message: code }, 400))
     expect((await send(`${id}/undo`, { eventId: 7 })).status).toBe(status)
+  })
+})
+
+describe('editing an application', () => {
+  const edit = (body: object) =>
+    request(app).put(`/api/applications/${id}`).set('Authorization', login()).send(body)
+
+  it('saves the whole form', async () => {
+    database.mockImplementation((url) => (url.includes('/rpc/') ? json(null) : json([row])))
+    const res = await edit({ ...valid, notes: ' Ask about hours ', cvLabel: '' })
+    expect(res.body).toEqual({ application })
+    expect(sentTo('update_application')).toEqual({
+      p_application_id: id,
+      p_company_name: 'Company A',
+      p_role: 'React intern',
+      p_date_applied: '2026-12-03',
+      p_notes: 'Ask about hours',
+    })
+  })
+
+  it('refuses wrong values', async () => {
+    const res = await edit({ ...valid, role: ' ' })
+    expect(res.status).toBe(400)
+    expect(res.body.fields).toEqual({ role: 'Enter the role you applied for' })
+    expect(database).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['application_not_found', 404],
+    ['date_after_status', 400],
+  ])('explains the database answer %s', async (code, status) => {
+    database.mockReturnValue(json({ code: 'P0001', message: code }, 400))
+    expect((await edit(valid)).status).toBe(status)
+  })
+})
+
+describe('deleting an application', () => {
+  const remove = () => request(app).delete(`/api/applications/${id}`).set('Authorization', login())
+
+  it('deletes only the chosen one', async () => {
+    database.mockReturnValue(json([{ id }]))
+    expect((await remove()).status).toBe(200)
+    const [url, init] = database.mock.calls[0] ?? []
+    expect(init?.method).toBe('DELETE')
+    expect(new URL(String(url)).searchParams.get('id')).toBe(`eq.${id}`)
+  })
+
+  it('says when there is nothing to delete', async () => {
+    database.mockReturnValue(json([]))
+    expect((await remove()).status).toBe(404)
+  })
+})
+
+describe('the calendar file', () => {
+  const calendar = () => request(app).get(`/api/applications/${id}/calendar`).set('Authorization', login())
+
+  it('opens as 11:00 AM in Pakistan', async () => {
+    database.mockReturnValue(json([row]))
+    const res = await calendar()
+    expect(res.headers['content-type']).toContain('text/calendar')
+    expect(res.text).toContain('\r\nDTSTART:20261229T060000Z\r\nDTEND:20261229T070000Z\r\n')
+    expect(res.text).toContain('SUMMARY:Interview: React intern\\, Company A\r\n')
+  })
+
+  it('keeps every line short, also in Urdu', async () => {
+    const role = 'سافٹ ویئر انجینئر '.repeat(6).trim()
+    database.mockReturnValue(json([{ ...row, role }]))
+    const { text } = await calendar()
+    expect(text.split('\r\n').every((line: string) => Buffer.byteLength(line) <= 75)).toBe(true)
+    expect(text.replaceAll('\r\n ', '')).toContain(role)
+  })
+
+  it('needs an interview time', async () => {
+    database.mockReturnValue(json([{ ...row, interview_at: null }]))
+    expect((await calendar()).status).toBe(404)
   })
 })

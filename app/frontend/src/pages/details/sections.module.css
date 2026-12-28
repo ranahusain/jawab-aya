@@ -1,0 +1,132 @@
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.timeline {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 18px 30px;
+  color: var(--text-grey);
+  font-size: 15px;
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+/* The dot, and the line to the next one. */
+.timeline li::before {
+  position: absolute;
+  top: 5px;
+  left: 1px;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink);
+  content: '';
+}
+
+.timeline li:last-child::before {
+  background: var(--yellow);
+}
+
+.timeline li:not(:last-child)::after {
+  position: absolute;
+  top: 19px;
+  bottom: -5px;
+  left: 7px;
+  width: 2px;
+  background: var(--ink);
+  content: '';
+}
+
+.text {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.grey {
+  margin-top: 4px;
+  color: var(--text-grey);
+}
+
+.more {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.details {
+  padding-bottom: 10px;
+}
+
+.details dl {
+  margin: 8px 0 0;
+}
+
+.details dl > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+
+.details dl > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.details dt {
+  color: var(--text-grey);
+}
+
+.details dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.notesTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.private {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-grey);
+  font-size: 15px;
+}
