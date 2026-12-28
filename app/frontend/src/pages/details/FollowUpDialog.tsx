@@ -6,6 +6,7 @@ import { Dialog } from '../../components/ui/Dialog'
 import { TextArea } from '../../components/ui/Field'
 import { longDate } from '../../lib/dates'
 import type { Source } from '../../lib/sources'
+import styles from './FollowUpDialog.module.css'
 
 type Props = {
   open: boolean
@@ -60,6 +61,7 @@ function Message({ application }: Pick<Props, 'application'>) {
         ref={field}
         label="Your message"
         rows={11}
+        className={styles.message}
         hint="Edit it if you like, then paste it in your email or LinkedIn. We don’t send it for you."
         value={text}
         onChange={(event) => {

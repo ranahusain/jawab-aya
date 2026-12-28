@@ -1,0 +1,4 @@
+/* As high as its text, so it needs no scrollbar. Older browsers use the rows. */
+.message {
+  field-sizing: content;
+}
