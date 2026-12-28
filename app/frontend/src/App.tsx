@@ -3,9 +3,11 @@ import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { queryClient } from './api/queryClient'
 import { SessionProvider } from './auth/SessionProvider'
-import { routes } from './routes'
+import { isDemo } from './lib/isDemo'
+import { demoRoutes, routes } from './routes'
 
-const router = createBrowserRouter(routes)
+// In the demo, every link on the same pages stays under /demo.
+const router = isDemo ? createBrowserRouter(demoRoutes, { basename: '/demo' }) : createBrowserRouter(routes)
 
 export function App() {
   return (

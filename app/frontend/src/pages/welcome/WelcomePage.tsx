@@ -74,6 +74,10 @@ export function WelcomePage() {
               <h1 className={styles.title}>Remember every job you applied for. See who actually replies.</h1>
               <p className={styles.lead}>A private job tracker for students and graduates in Pakistan.</p>
               <GoogleButton />
+              {/* A full page load, which starts the demo. */}
+              <a href="/demo" className={styles.demo}>
+                Try the demo first
+              </a>
             </div>
             <div className={styles.examples}>
               <article className={styles.list}>

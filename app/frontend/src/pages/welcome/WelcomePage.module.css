@@ -121,6 +121,15 @@
   line-height: 1.45;
 }
 
+.demo {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 48px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
 .examples {
   display: flex;
   flex-direction: column;
@@ -327,6 +336,11 @@
   .intro {
     align-items: flex-start;
     gap: 24px;
+  }
+
+  .demo {
+    align-self: flex-start;
+    margin-top: -12px;
   }
 
   .title {
