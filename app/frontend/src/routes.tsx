@@ -7,7 +7,8 @@ import { ApplicationsPage } from './pages/applications/ApplicationsPage'
 import { DetailsPage } from './pages/details/DetailsPage'
 import { HomePage } from './pages/home/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { SettingsPage } from './pages/SettingsPage'
+import { PrivacyPage } from './pages/privacy/PrivacyPage'
+import { SettingsPage } from './pages/settings/SettingsPage'
 import { SetupPage } from './pages/setup/SetupPage'
 import { WelcomePage } from './pages/welcome/WelcomePage'
 
@@ -51,5 +52,5 @@ export const routes: RouteObject[] = [
       },
     ],
   },
-  { Component: AppLayout, children: [...devRoutes, { path: '*', Component: NotFoundPage }] },
+  { Component: AppLayout, children: [{ path: '/privacy', Component: PrivacyPage }, ...devRoutes, { path: '*', Component: NotFoundPage }] },
 ]

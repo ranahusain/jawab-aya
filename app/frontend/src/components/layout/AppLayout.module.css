@@ -42,6 +42,23 @@
   position: relative;
 }
 
+.visitor {
+  margin: 14px 16px 0;
+  padding: 10px 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+.visitor a {
+  display: inline-block;
+  border-radius: 14px;
+  text-decoration: none;
+}
+
 /* The space at the bottom keeps content clear of the floating menu. */
 .main {
   display: flex;
@@ -80,6 +97,10 @@
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px clamp(16px, 4vw, 56px) 44px;
+  }
+
+  .visitor {
+    margin: 0;
   }
 
   .main {

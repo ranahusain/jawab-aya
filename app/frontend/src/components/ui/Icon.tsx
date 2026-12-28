@@ -45,6 +45,14 @@ const icons = {
       <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
     </>
   ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7" />
+    </>
+  ),
+  shield: <path d="M12 3l8 3v6c0 5-3.5 8-8 9.5C7.5 20 4 17 4 12V6z" />,
+  signOut: <path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4" />,
   chart: <path d="M4 20V11M10 20V4M16 20v-6M22 20H2" />,
   alert: (
     <>

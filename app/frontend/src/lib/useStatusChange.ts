@@ -1,25 +1,18 @@
-import { type ComponentProps, useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { type Application, type StatusUpdate, useSaveStatus, useUndoStatus } from '../api/applications'
 import { ApiError } from '../api/client'
-import type { Toast } from '../components/ui/Toast'
 import { statusLabels } from './status'
+import { type Message, useToast } from './useToast'
 
-type Message = ComponentProps<typeof Toast>
 type Target = Pick<Application, 'id' | 'companyName'>
 
 // Changes a status and shows a message with Undo for ten seconds.
 export function useStatusChange() {
   const saveStatus = useSaveStatus()
   const undoStatus = useUndoStatus()
-  const [toast, setToast] = useState<Message>()
+  const [toast, setToast] = useToast()
   // One change at a time, so quick taps can't mix up Undo.
   const isBusy = useRef(false)
-
-  useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(undefined), 10_000)
-    return () => clearTimeout(timer)
-  }, [toast])
 
   async function run(action: () => Promise<Message | undefined>) {
     if (isBusy.current) return

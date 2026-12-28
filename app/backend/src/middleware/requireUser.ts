@@ -8,6 +8,7 @@ declare global {
     interface Locals {
       // Talks to the database as the signed-in user. Set by requireUser.
       db: UserClient
+      userId: string
     }
   }
 }
@@ -32,5 +33,6 @@ export const requireUser: RequestHandler = async (req, res, next) => {
   if (data?.claims.role !== 'authenticated') throw new HttpError(401, 'Please sign in again')
 
   res.locals.db = createUserClient(token)
+  res.locals.userId = data.claims.sub
   next()
 }

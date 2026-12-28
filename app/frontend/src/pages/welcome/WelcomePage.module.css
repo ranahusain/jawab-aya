@@ -76,6 +76,22 @@
   font-weight: 700;
 }
 
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.notice {
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+}
+
 /* On a phone this link is only at the bottom of the page. */
 .header .textButton {
   display: none;

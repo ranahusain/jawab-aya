@@ -1,9 +1,13 @@
-import { Outlet, ScrollRestoration } from 'react-router'
+import { Link, Outlet, ScrollRestoration } from 'react-router'
+import { useSession } from '../../auth/SessionProvider'
+import { Brand } from '../ui/Brand'
 import styles from './AppLayout.module.css'
 import { Navbar } from './Navbar'
 
-// The background circles and the menu around every signed-in page.
+// The background circles and the menu around every page. Visitors have no menu,
+// only a way back to the Welcome page.
 export function AppLayout() {
+  const { ready, session } = useSession()
   return (
     <div className={styles.layout}>
       <div aria-hidden="true" className={styles.shapes}>
@@ -12,7 +16,17 @@ export function AppLayout() {
         <span className={styles.light} />
       </div>
       <div className={styles.inner}>
-        <Navbar />
+        {session ? (
+          <Navbar />
+        ) : (
+          ready && (
+            <header className={styles.visitor}>
+              <Link to="/">
+                <Brand />
+              </Link>
+            </header>
+          )
+        )}
         <main className={styles.main}>
           <Outlet />
         </main>

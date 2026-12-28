@@ -192,6 +192,14 @@
   font-size: 15px;
 }
 
+.policy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
 .buttons {
   display: flex;
   flex-direction: column;

@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Navigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, Navigate } from 'react-router'
+import { forgetAccountDeleted, wasAccountDeleted } from '../../auth/accountDeleted'
 import { useSession } from '../../auth/SessionProvider'
 import { Brand } from '../../components/ui/Brand'
 import { Bubbles } from '../../components/ui/Bubbles'
@@ -37,6 +38,9 @@ const features: { icon: IconName; title: string; text: string }[] = [
 export function WelcomePage() {
   const { session } = useSession()
   const [rulesOpen, setRulesOpen] = useState(false)
+  const [isDeleted] = useState(wasAccountDeleted)
+  // Only once, so it is gone after a refresh.
+  useEffect(forgetAccountDeleted, [])
 
   // Home sends new people on to setup.
   if (session) return <Navigate to="/home" replace />
@@ -60,6 +64,11 @@ export function WelcomePage() {
             <Brand />
             {rulesButton}
           </header>
+          {isDeleted && (
+            <p role="status" className={styles.notice}>
+              Your account and your applications are deleted.
+            </p>
+          )}
           <main className={styles.main}>
             <div className={styles.intro}>
               <h1 className={styles.title}>Remember every job you applied for. See who actually replies.</h1>
@@ -118,6 +127,9 @@ export function WelcomePage() {
       <footer className={styles.footer}>
         <div>
           <Brand size="small" />
+          <Link to="/privacy" className={styles.footerLink}>
+            Privacy
+          </Link>
           {rulesButton}
         </div>
       </footer>

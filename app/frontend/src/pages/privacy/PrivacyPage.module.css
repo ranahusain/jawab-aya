@@ -1,0 +1,35 @@
+.text {
+  max-width: 760px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.text h2 {
+  margin-top: 26px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.text p {
+  margin-top: 8px;
+}
+
+.text .short {
+  margin-top: 0;
+}
+
+.text ul {
+  margin-top: 8px;
+  padding-left: 22px;
+  list-style: disc;
+}
+
+.text li + li {
+  margin-top: 6px;
+}
+
+.text a {
+  font-weight: 700;
+  text-underline-offset: 4px;
+}

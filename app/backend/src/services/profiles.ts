@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { HttpError } from '../middleware/errors.js'
+import { databaseError } from './databaseErrors.js'
 import type { UserClient } from './supabase.js'
 
 const columns = 'display_name, reminder_days, consented_at'
@@ -38,4 +39,24 @@ export async function createProfile(db: UserClient, displayName: string): Promis
   // The account was deleted, but the login token is still valid for a while.
   if (error.code === '23503') throw new HttpError(401, 'Please sign in again')
   throw new Error('Could not save the profile', { cause: error })
+}
+
+export type ProfileChanges = { displayName?: string; reminderDays?: number }
+
+export async function updateProfile(db: UserClient, userId: string, changes: ProfileChanges): Promise<Profile> {
+  const { data, error } = await db
+    .from('profiles')
+    .update({ display_name: changes.displayName, reminder_days: changes.reminderDays })
+    .eq('user_id', userId)
+    .select(columns)
+  if (error) throw new Error('Could not change the profile', { cause: error })
+  if (!data[0]) throw new HttpError(403, 'Finish setup first')
+  return profileRow.parse(data[0])
+}
+
+// Removes the login and everything that belongs to it. The database only
+// lets people delete themselves.
+export async function deleteAccount(db: UserClient, confirm: string) {
+  const { error } = await db.rpc('delete_account', { p_confirm: confirm })
+  if (error) throw databaseError('Could not delete the account', error)
 }

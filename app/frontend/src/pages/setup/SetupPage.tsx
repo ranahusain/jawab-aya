@@ -10,9 +10,8 @@ import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { TextField } from '../../components/ui/Field'
 import { Icon, type IconName } from '../../components/ui/Icon'
+import { getNameProblem, maxNameLength } from '../../lib/name'
 import styles from './SetupPage.module.css'
-
-const maxNameLength = 50
 
 // The first page after the first sign-in. Nothing is saved without the tick.
 export function SetupPage() {
@@ -33,8 +32,9 @@ export function SetupPage() {
 
   function submit(goTo: string) {
     if (locked) return
-    if (!/\p{L}/u.test(name)) {
-      setNameError('Enter a name with at least one letter')
+    const nameProblem = getNameProblem(name)
+    if (nameProblem) {
+      setNameError(nameProblem)
       document.getElementById('display-name')?.focus()
       return
     }
@@ -125,6 +125,10 @@ export function SetupPage() {
                   I understand how my data is used
                 </label>
                 {!understood && <p className={styles.hint}>Tick the box to continue.</p>}
+                {/* A new tab, so the name they typed is not lost. */}
+                <a href="/privacy" target="_blank" rel="noopener" className={styles.policy}>
+                  Read the full privacy policy
+                </a>
               </div>
               <div className={styles.buttons}>
                 <Button type="submit" size="large" disabled={locked} className={styles.main}>

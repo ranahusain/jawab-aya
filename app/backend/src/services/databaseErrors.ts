@@ -3,6 +3,8 @@ import { HttpError } from '../middleware/errors.js'
 
 // The database answers with short codes. These are the sentences for the user.
 const messages: Record<string, { status: number; message: string }> = {
+  not_signed_in: { status: 401, message: 'Please sign in again' },
+  not_confirmed: { status: 400, message: 'Type DELETE to confirm' },
   setup_needed: { status: 403, message: 'Finish setup first' },
   company_required: { status: 400, message: 'Enter the company name' },
   company_not_found: { status: 400, message: 'Choose the company again' },
