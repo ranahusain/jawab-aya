@@ -4,13 +4,48 @@
   bottom: calc(18px + env(safe-area-inset-bottom));
   left: 14px;
   z-index: 10;
-  padding: 6px;
-  border: 1px solid var(--glass-border);
+  padding: 7px;
   border-radius: 28px;
+}
+
+/* The glass look of a card. useElasticMenu.ts cuts it to the shape of the bar,
+   and its 8px of extra room is for the stretch. */
+.glass {
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
   background: var(--glass);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-shadow);
+  pointer-events: none;
+}
+
+/* Half of each line is cut away, which leaves a border of 1px. */
+.glass path {
+  fill: none;
+  stroke: var(--glass-border);
+  stroke-width: 2px;
+}
+
+.shadow {
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.shadow::before {
+  position: absolute;
+  inset: 8px;
+  border-radius: 28px;
+  background: rgb(23 25 31 / 13%);
+  content: '';
+  filter: blur(14px);
+  transform: translateY(10px);
+}
+
+.menu {
+  position: relative;
 }
 
 .brand {
@@ -29,11 +64,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The dark shape of the selected item. useElasticMenu.ts cuts it to size, and
+/* The dark shape of the selected item. useElasticMenu.ts cuts it to shape, and
    its 4px of extra room is for the bounce. */
 .indicator {
   position: absolute;
-  inset: 2px;
+  inset: -4px;
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
@@ -63,12 +98,19 @@
 
 @media (min-width: 768px) {
   .navbar {
-    position: static;
+    position: relative;
+    inset: auto;
+    z-index: auto;
     display: flex;
+    isolation: isolate;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    padding: 10px 12px 10px 18px;
+    padding: 11px 13px 11px 19px;
+    border-radius: var(--radius-card);
+  }
+
+  .shadow::before {
     border-radius: var(--radius-card);
   }
 
@@ -78,27 +120,16 @@
     text-decoration: none;
   }
 
-  .links {
+  .links,
+  .indicator {
     display: flex;
     gap: 4px;
-    touch-action: auto;
-    -webkit-user-select: auto;
-    user-select: auto;
-  }
-
-  .indicator {
-    display: none;
   }
 
   .link {
     padding: 11px 17px;
     border-radius: 14px;
     font-size: 16px;
-  }
-
-  .link[aria-current='page'] {
-    background: var(--ink);
-    color: var(--yellow);
   }
 
   .link:hover:not([aria-current='page']) {

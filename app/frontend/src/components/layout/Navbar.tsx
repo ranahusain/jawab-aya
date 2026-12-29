@@ -20,37 +20,47 @@ export function Navbar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const current = pages.findIndex(({ to }) => pathname === to || pathname.startsWith(`${to}/`))
-  const { indicatorRef, touch } = useElasticMenu(pages.length, current, (index) => {
+  const { barRef, glassRef, shadowRef, indicatorRef, touch } = useElasticMenu(current, (index) => {
     const page = pages[index]
     if (page) navigate(page.to)
   })
   return (
-    <nav aria-label="Main menu" className={styles.navbar}>
+    <nav aria-label="Main menu" ref={barRef} className={styles.navbar}>
+      {/* The glass and its border and shadow are separate, so they can change shape. */}
+      <div aria-hidden="true" ref={glassRef} className={styles.glass}>
+        <svg width="100%" height="100%">
+          <path />
+          <path transform="translate(0 1)" />
+        </svg>
+      </div>
+      <div aria-hidden="true" ref={shadowRef} className={styles.shadow} />
       <Link to="/home" className={styles.brand}>
         <Brand />
       </Link>
-      <ul className={styles.links} {...touch}>
-        {pages.map((page) => (
-          <li key={page.to}>
-            <NavLink to={page.to} className={styles.link}>
+      <div className={styles.menu}>
+        <ul className={styles.links} {...touch}>
+          {pages.map((page) => (
+            <li key={page.to}>
+              <NavLink to={page.to} className={styles.link}>
+                <span className={styles.icon}>
+                  <Icon name={page.icon} size={24} />
+                </span>
+                {page.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        {/* The same items in the selected colours, cut to the moving shape. */}
+        <div aria-hidden="true" ref={indicatorRef} className={styles.indicator}>
+          {pages.map((page) => (
+            <span key={page.to} className={styles.link}>
               <span className={styles.icon}>
                 <Icon name={page.icon} size={24} />
               </span>
               {page.label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-      {/* Phone only: the same items in the selected colours, cut to the moving shape. */}
-      <div aria-hidden="true" ref={indicatorRef} className={styles.indicator}>
-        {pages.map((page) => (
-          <span key={page.to} className={styles.link}>
-            <span className={styles.icon}>
-              <Icon name={page.icon} size={24} />
             </span>
-            {page.label}
-          </span>
-        ))}
+          ))}
+        </div>
       </div>
     </nav>
   )

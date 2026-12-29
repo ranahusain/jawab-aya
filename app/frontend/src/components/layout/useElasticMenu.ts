@@ -1,13 +1,17 @@
 import { type MouseEvent, type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 
-// The dark shape behind the selected item of the phone menu. Its left and right
-// edges move on their own springs: the leading edge runs ahead, the trailing
-// edge follows, and the middle narrows like an hourglass while they are apart.
+// The dark shape behind the selected menu item. Its left and right edges move on
+// their own springs: the leading edge runs ahead, the trailing edge follows, and
+// the middle narrows like an hourglass while they are apart. The glass bar around
+// the menu narrows at the same place and its ends move out a little.
 
 // How far the shape's box reaches past the items. Same as .indicator in the CSS.
 const BLEED = 4
-const RADIUS = 22
+// How far the glass box reaches past the bar. Same as .glass in the CSS.
+const ROOM = 8
+const BAR_WAIST = 9
+const BAR_STRETCH = 5
 const DRAG_START = 6
 
 // Speed and damping. Damping 1 never bounces, 0.8 bounces a little.
@@ -18,6 +22,13 @@ const springs = {
   settleTrail: { speed: 15, damping: 0.8 },
 }
 
+type Item = { left: number; right: number }
+type Size = {
+  items: Item[]
+  height: number
+  radius: number
+  bar: { width: number; height: number; radius: number; menuLeft: number }
+}
 type Edge = { at: number; velocity: number }
 type Drag = {
   id: number
@@ -39,36 +50,62 @@ function move(edge: Edge, target: number, { speed, damping }: { speed: number; d
   edge.at += edge.velocity * seconds
 }
 
-function hourglass(left: number, right: number, height: number, itemWidth: number) {
-  const width = right - left
-  const stretch = clamp((width - itemWidth) / itemWidth, 0, 1)
-  const eased = stretch * (2 - stretch)
-  const top = BLEED + 2 * eased
-  const bottom = BLEED + height - 2 * eased
-  const waist = height * 0.3 * eased
-  const r = Math.min(RADIUS, width / 2, (bottom - top) / 2)
-  const middle = (left + right) / 2
-  const bend = (width / 2 - r) * 0.55
+const mix = (from: number, to: number, part: number) => from + (to - from) * part
+const center = (item: Item) => (item.left + item.right) / 2
+
+type Box = { left: number; right: number; top: number; bottom: number; radius: number }
+
+// A rounded box whose top and bottom edges bend inwards between two points.
+function hourglass(box: Box, from: number, to: number, waist: number) {
+  const { left, right, top, bottom, radius: r } = box
+  const middle = (from + to) / 2
+  const bend = ((to - from) / 2) * 0.55
   const n = (value: number) => value.toFixed(2)
+  const corner = `A${n(r)} ${n(r)} 0 0 1`
   return (
-    `M${n(left + r)} ${n(top)}` +
-    `C${n(left + r + bend)} ${n(top)} ${n(middle - bend)} ${n(top + waist)} ${n(middle)} ${n(top + waist)}` +
-    `S${n(right - r - bend)} ${n(top)} ${n(right - r)} ${n(top)}` +
-    `A${n(r)} ${n(r)} 0 0 1 ${n(right)} ${n(top + r)}V${n(bottom - r)}` +
-    `A${n(r)} ${n(r)} 0 0 1 ${n(right - r)} ${n(bottom)}` +
-    `C${n(right - r - bend)} ${n(bottom)} ${n(middle + bend)} ${n(bottom - waist)} ${n(middle)} ${n(bottom - waist)}` +
-    `S${n(left + r + bend)} ${n(bottom)} ${n(left + r)} ${n(bottom)}` +
-    `A${n(r)} ${n(r)} 0 0 1 ${n(left)} ${n(bottom - r)}V${n(top + r)}` +
-    `A${n(r)} ${n(r)} 0 0 1 ${n(left + r)} ${n(top)}Z`
+    `M${n(left + r)} ${n(top)}H${n(from)}` +
+    `C${n(from + bend)} ${n(top)} ${n(middle - bend)} ${n(top + waist)} ${n(middle)} ${n(top + waist)}` +
+    `S${n(to - bend)} ${n(top)} ${n(to)} ${n(top)}H${n(right - r)}` +
+    `${corner} ${n(right)} ${n(top + r)}V${n(bottom - r)}` +
+    `${corner} ${n(right - r)} ${n(bottom)}H${n(to)}` +
+    `C${n(to - bend)} ${n(bottom)} ${n(middle + bend)} ${n(bottom - waist)} ${n(middle)} ${n(bottom - waist)}` +
+    `S${n(from + bend)} ${n(bottom)} ${n(from)} ${n(bottom)}H${n(left + r)}` +
+    `${corner} ${n(left)} ${n(bottom - r)}V${n(top + r)}` +
+    `${corner} ${n(left + r)} ${n(top)}Z`
   )
 }
 
+const nowhere: Item = { left: 0, right: 0 }
+
+// The two items beside a position such as 1.4.
+function around(items: Item[], position: number) {
+  const first = items[Math.floor(position)] ?? nowhere
+  return { first, second: items[Math.floor(position) + 1] ?? first, part: position - Math.floor(position) }
+}
+
+function widthAt(items: Item[], position: number) {
+  const { first, second, part } = around(items, position)
+  return mix(first.right - first.left, second.right - second.left, part)
+}
+
+// The other way round: 1.4 for a point between the middles of items 1 and 2.
+function positionOf(items: Item[], x: number) {
+  for (let i = 0; i < items.length - 1; i++) {
+    const here = center(items[i] ?? nowhere)
+    const next = center(items[i + 1] ?? nowhere)
+    if (x < next) return i + clamp((x - here) / (next - here), 0, 1)
+  }
+  return items.length - 1
+}
+
 // `current` is the selected item, or -1 when the open page is not in the menu.
-export function useElasticMenu(count: number, current: number, onChoose: (index: number) => void) {
-  const isPhone = useMediaQuery('(max-width: 767.98px)')
+export function useElasticMenu(current: number, onChoose: (index: number) => void) {
   const lessMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const barRef = useRef<HTMLElement>(null)
+  const glassRef = useRef<HTMLDivElement>(null)
+  const shadowRef = useRef<HTMLDivElement>(null)
   const indicatorRef = useRef<HTMLDivElement>(null)
-  const size = useRef({ item: 0, height: 0 })
+  const size = useRef<Size | null>(null)
   const edges = useRef<{ left: Edge; right: Edge } | null>(null)
   const chosen = useRef(current)
   const drag = useRef<Drag | null>(null)
@@ -78,26 +115,59 @@ export function useElasticMenu(count: number, current: number, onChoose: (index:
 
   const draw = useCallback(() => {
     const indicator = indicatorRef.current
-    if (!indicator) return
-    const { item, height } = size.current
-    if (!edges.current || !item) {
+    const glass = glassRef.current
+    const shadow = shadowRef.current
+    const now = size.current
+    if (!indicator || !glass || !shadow || !now) return
+    const { items, height, radius, bar } = now
+
+    let stretch = 0
+    let from = bar.width / 2
+    let to = from
+    if (edges.current) {
+      const end = items.at(-1)?.right ?? 0
+      const left = clamp(edges.current.left.at, 0, end)
+      const right = clamp(edges.current.right.at, left + 2 * radius, end + BLEED)
+      // Items can have different widths, so compare with the width at this place.
+      const restWidth = widthAt(items, positionOf(items, (left + right) / 2))
+      const part = clamp((right - left - restWidth) / restWidth, 0, 1)
+      stretch = part * (2 - part)
+      const top = BLEED + 2 * stretch
+      const bottom = BLEED + height - 2 * stretch
+      const r = Math.min(radius, (right - left) / 2, (bottom - top) / 2)
+      indicator.style.clipPath = `path("${hourglass({ left, right, top, bottom, radius: r }, left + r, right - r, height * 0.3 * stretch)}")`
+      from = bar.menuLeft - BLEED + left + r
+      to = bar.menuLeft - BLEED + right - r
+    } else {
       indicator.style.clipPath = 'inset(50%)'
-      return
     }
-    const left = clamp(edges.current.left.at, 0, item * count + BLEED)
-    const right = clamp(edges.current.right.at, left + item * 0.6, item * count + 2 * BLEED)
-    indicator.style.clipPath = `path("${hourglass(left, right, height, item)}")`
-  }, [count])
+
+    const box = {
+      left: ROOM - BAR_STRETCH * stretch,
+      right: ROOM + bar.width + BAR_STRETCH * stretch,
+      top: ROOM,
+      bottom: ROOM + bar.height,
+      radius: bar.radius,
+    }
+    const outline = hourglass(
+      box,
+      Math.max(ROOM + from, box.left + bar.radius),
+      Math.min(ROOM + to, box.right - bar.radius),
+      BAR_WAIST * stretch,
+    )
+    glass.style.clipPath = `path("${outline}")`
+    for (const line of glass.querySelectorAll('path')) line.setAttribute('d', outline)
+    // The shadow shows only outside the glass, as with a normal box-shadow.
+    shadow.style.clipPath = `path(evenodd, "M-60 -60H${bar.width + 80}V${bar.height + 80}H-60Z${outline}")`
+  }, [])
 
   // Where both edges want to be for a position such as 1.4, between two items.
   // One edge moves early and the other late, so the shape is widest halfway.
   const targets = useCallback((position: number) => {
-    const { item } = size.current
-    const from = Math.floor(position)
-    const part = position - from
+    const { first, second, part } = around(size.current?.items ?? [], position)
     return {
-      left: BLEED + item * (from + part ** 2.4),
-      right: BLEED + item * (from + 2 - (1 - part) ** 2.4),
+      left: mix(first.left, second.left, part ** 2.4),
+      right: mix(first.right, second.right, 1 - (1 - part) ** 2.4),
     }
   }, [])
 
@@ -119,9 +189,9 @@ export function useElasticMenu(count: number, current: number, onChoose: (index:
       frame.current = 0
       const shape = edges.current
       if (!shape) return
-      const { item } = size.current
+      const items = size.current?.items ?? []
       const finger = drag.current?.moving ? drag.current : null
-      const target = targets(finger ? clamp(finger.middle / item - 0.5, 0, count - 1) : chosen.current)
+      const target = targets(finger ? positionOf(items, finger.middle) : chosen.current)
       if (finger) {
         const distance = target.left + target.right - shape.left.at - shape.right.at
         if (Math.abs(distance) > 2) direction.current = Math.sign(distance)
@@ -150,7 +220,7 @@ export function useElasticMenu(count: number, current: number, onChoose: (index:
       if (!resting) frame.current = requestAnimationFrame(step)
     }
     frame.current = requestAnimationFrame(step)
-  }, [count, draw, targets])
+  }, [draw, targets])
 
   const settle = useCallback(
     (index: number) => {
@@ -175,26 +245,40 @@ export function useElasticMenu(count: number, current: number, onChoose: (index:
     else chosen.current = current
   }, [current])
 
-  // Measures the items, now and when the screen turns or changes size.
+  // Measures the menu, now and when the screen turns or changes size.
   useLayoutEffect(() => {
+    const bar = barRef.current
     const indicator = indicatorRef.current
-    if (!isPhone || !indicator) return
+    if (!bar || !indicator) return
+    let before = ''
     const measure = () => {
-      size.current = {
-        item: (indicator.offsetWidth - 2 * BLEED) / count,
-        height: indicator.offsetHeight - 2 * BLEED,
+      const labels = [...indicator.children] as HTMLElement[]
+      const [first] = labels
+      if (!first) return
+      const menuLeft = indicator.getBoundingClientRect().left + BLEED - bar.getBoundingClientRect().left
+      const next: Size = {
+        items: labels.map((label) => ({ left: label.offsetLeft, right: label.offsetLeft + label.offsetWidth })),
+        height: first.offsetHeight,
+        radius: parseFloat(getComputedStyle(first).borderTopLeftRadius),
+        bar: {
+          width: bar.offsetWidth,
+          height: bar.offsetHeight,
+          radius: parseFloat(getComputedStyle(bar).borderTopLeftRadius),
+          menuLeft,
+        },
       }
+      const text = JSON.stringify(next)
+      if (text === before) return
+      before = text
+      size.current = next
       jump(chosen.current)
     }
     measure()
-    const observer = new ResizeObserver(() => {
-      const item = (indicator.offsetWidth - 2 * BLEED) / count
-      const height = indicator.offsetHeight - 2 * BLEED
-      if (item !== size.current.item || height !== size.current.height) measure()
-    })
+    const observer = new ResizeObserver(measure)
+    observer.observe(bar)
     observer.observe(indicator)
     return () => observer.disconnect()
-  }, [count, isPhone, jump])
+  }, [jump])
 
   useEffect(
     () => () => {
@@ -204,21 +288,21 @@ export function useElasticMenu(count: number, current: number, onChoose: (index:
     [],
   )
 
+  // Measured like the items, from the left side of the shape's box.
   const fingerX = (event: PointerEvent<HTMLElement>) =>
-    event.clientX - event.currentTarget.getBoundingClientRect().left
+    event.clientX - event.currentTarget.getBoundingClientRect().left + BLEED
+  const nearest = (x: number) => Math.round(positionOf(size.current?.items ?? [], x))
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     ignoreClick.current = false
-    if (!event.isPrimary || event.button !== 0 || !size.current.item) return
+    if (!event.isPrimary || event.button !== 0) return
     const x = fingerX(event)
-    const { item } = size.current
-    const middle = (chosen.current + 0.5) * item
-    const onShape = chosen.current >= 0 && Math.abs(x - middle) <= item / 2
+    const item = size.current?.items[chosen.current]
     drag.current = {
       id: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      grip: onShape ? middle - x : 0,
+      grip: item && x >= item.left && x <= item.right ? center(item) - x : 0,
       moving: false,
       middle: x,
       lastX: event.clientX,
@@ -236,7 +320,7 @@ export function useElasticMenu(count: number, current: number, onChoose: (index:
       now.moving = true
       ignoreClick.current = true
       event.currentTarget.setPointerCapture(event.pointerId)
-      if (!edges.current) jump(clamp(Math.floor(fingerX(event) / size.current.item), 0, count - 1))
+      if (!edges.current) jump(nearest(fingerX(event)))
     }
     const seconds = (event.timeStamp - now.lastTime) / 1000
     if (seconds > 0) {
@@ -249,8 +333,6 @@ export function useElasticMenu(count: number, current: number, onChoose: (index:
     else animate()
   }
 
-  const nearest = (middle: number) => clamp(Math.floor(middle / size.current.item), 0, count - 1)
-
   const onPointerUp = (event: PointerEvent<HTMLElement>) => {
     const now = drag.current
     if (!now || now.id !== event.pointerId) return
@@ -258,7 +340,7 @@ export function useElasticMenu(count: number, current: number, onChoose: (index:
     if (!now.moving) return
     // A quick flick carries on a little. A finger that has stopped doesn't.
     const flick = event.timeStamp - now.lastTime < 60 ? now.velocity * 0.08 : 0
-    const reach = size.current.item * 0.5
+    const reach = widthAt(size.current?.items ?? [], nearest(now.middle)) / 2
     const index = nearest(now.middle + clamp(flick, -reach, reach))
     const isNew = index !== current
     settle(index)
@@ -281,16 +363,17 @@ export function useElasticMenu(count: number, current: number, onChoose: (index:
   }
 
   return {
+    barRef,
+    glassRef,
+    shadowRef,
     indicatorRef,
-    touch: isPhone
-      ? {
-          onPointerDown,
-          onPointerMove,
-          onPointerUp,
-          onPointerCancel,
-          onClickCapture,
-          onDragStart: (event: { preventDefault: () => void }) => event.preventDefault(),
-        }
-      : {},
+    touch: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel,
+      onClickCapture,
+      onDragStart: (event: { preventDefault: () => void }) => event.preventDefault(),
+    },
   }
 }
