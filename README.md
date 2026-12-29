@@ -68,7 +68,7 @@ You need Node 22.12 or newer and a free Supabase project.
 
 In `app/backend` and `app/frontend`, copy `.env.example` to `.env` and fill in your project address and publishable key.
 
-In Supabase, turn on Google under Authentication, then Sign In / Providers, and turn off Email. Add `http://localhost:5173/**` to the redirect URLs.
+In Supabase, turn on Google under Authentication, then Sign In / Providers, and turn off Email. Use the client ID and secret of your own Google Cloud client. Put the same client ID in `app/frontend/src/auth/google.ts`, and add `http://localhost:5173/` to the client's authorized redirect URIs.
 
 Then use two terminals.
 

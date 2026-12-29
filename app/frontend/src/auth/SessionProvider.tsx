@@ -2,7 +2,7 @@ import type { Session } from '@supabase/auth-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, type ReactNode, use, useEffect, useState } from 'react'
 import { isDemo } from '../lib/isDemo'
-import { auth, cameFromGoogle } from './supabase'
+import { auth, signInFinished } from './supabase'
 
 type SessionState = {
   // False until we know if someone is signed in.
@@ -26,16 +26,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isDemo) return
+    let isOpen = true
+    let isFinished = false
     const { data } = auth.onAuthStateChange((event, session) => {
-      // The first event comes after Supabase has checked the answer from Google.
-      const signInFailed = event === 'INITIAL_SESSION' && cameFromGoogle && !session
-      // Without this, a refresh would show the old error again.
-      if (signInFailed) window.history.replaceState(window.history.state, '', '/')
       // The next person on this device must not see saved data.
       if (event === 'SIGNED_OUT') queryClient.clear()
-      setState({ ready: true, session, signInFailed })
+      // Someone who comes back from Google is not signed in yet, so wait.
+      if (session || isFinished) setState({ ready: true, session, signInFailed: false })
     })
-    return () => data.subscription.unsubscribe()
+    void signInFinished.then(async (worked) => {
+      const { data: current } = await auth.getSession()
+      isFinished = true
+      if (isOpen) setState({ ready: true, session: current.session, signInFailed: !worked })
+    })
+    return () => {
+      isOpen = false
+      data.subscription.unsubscribe()
+    }
   }, [queryClient])
 
   return <SessionContext value={state}>{children}</SessionContext>

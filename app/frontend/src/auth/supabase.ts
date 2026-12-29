@@ -1,8 +1,5 @@
 import { AuthClient } from '@supabase/auth-js'
-
-// Google sends people back with ?code=... or ?error=... in the address. This is
-// read first, because the Supabase client cleans the address.
-export const cameFromGoogle = /[?&#](code|error)=/.test(window.location.search + window.location.hash)
+import { readGoogleAnswer } from './google'
 
 // Used only to sign in and out. All other data goes through our backend.
 // This is the login part of Supabase alone, which keeps the download small.
@@ -10,20 +7,21 @@ export const auth = new AuthClient({
   url: `${import.meta.env.VITE_SUPABASE_URL}/auth/v1`,
   headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
   storageKey: 'jawab-aya-login',
-  flowType: 'pkce',
+  // google.ts reads Google's answer from the address.
+  detectSessionInUrl: false,
 })
 
-export async function signInWithGoogle() {
-  const { error } = await auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: `${window.location.origin}/`,
-      // Lets people with more than one Google account choose.
-      queryParams: { prompt: 'select_account' },
-    },
-  })
-  if (error) throw error
+async function finishSignIn() {
+  const answer = readGoogleAnswer()
+  if (!answer) return true
+  if (answer === 'failed') return false
+  const { error } = await auth.signInWithIdToken({ provider: 'google', ...answer })
+  return !error
 }
+
+// Runs once, when the page opens. False if someone came back from Google and
+// the sign-in didn't work.
+export const signInFinished = finishSignIn().catch(() => false)
 
 // Signs out on this device only.
 export async function signOut() {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
+import { goToGoogle } from '../../auth/google'
 import { useSession } from '../../auth/SessionProvider'
-import { signInWithGoogle } from '../../auth/supabase'
 import { Alert } from '../../components/ui/Alert'
 import { Spinner } from '../../components/ui/Spinner'
 import styles from './GoogleButton.module.css'
@@ -20,7 +20,7 @@ export function GoogleButton() {
 
   function handleClick() {
     setState('busy')
-    signInWithGoogle().catch(() => setState('failed'))
+    goToGoogle().catch(() => setState('failed'))
   }
 
   return (
