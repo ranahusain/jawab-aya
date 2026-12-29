@@ -1,8 +1,9 @@
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { Brand } from '../ui/Brand'
 import { isDemo } from '../../lib/isDemo'
 import { Icon, type IconName } from '../ui/Icon'
 import styles from './Navbar.module.css'
+import { useElasticMenu } from './useElasticMenu'
 
 // The Companies tab is added in version 2, together with the scores.
 const allPages: { to: string; label: string; icon: IconName }[] = [
@@ -16,12 +17,19 @@ const pages = allPages.filter((page) => !(isDemo && page.to === '/settings'))
 
 // One menu for both: at the top on the web, floating at the bottom on a phone.
 export function Navbar() {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const current = pages.findIndex(({ to }) => pathname === to || pathname.startsWith(`${to}/`))
+  const { indicatorRef, touch } = useElasticMenu(pages.length, current, (index) => {
+    const page = pages[index]
+    if (page) navigate(page.to)
+  })
   return (
     <nav aria-label="Main menu" className={styles.navbar}>
       <Link to="/home" className={styles.brand}>
         <Brand />
       </Link>
-      <ul className={styles.links}>
+      <ul className={styles.links} {...touch}>
         {pages.map((page) => (
           <li key={page.to}>
             <NavLink to={page.to} className={styles.link}>
@@ -33,6 +41,17 @@ export function Navbar() {
           </li>
         ))}
       </ul>
+      {/* Phone only: the same items in the selected colours, cut to the moving shape. */}
+      <div aria-hidden="true" ref={indicatorRef} className={styles.indicator}>
+        {pages.map((page) => (
+          <span key={page.to} className={styles.link}>
+            <span className={styles.icon}>
+              <Icon name={page.icon} size={24} />
+            </span>
+            {page.label}
+          </span>
+        ))}
+      </div>
     </nav>
   )
 }

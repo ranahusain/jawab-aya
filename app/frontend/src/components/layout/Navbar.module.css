@@ -21,6 +21,28 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
+  /* Sideways swipes move the menu, up and down still scrolls the page. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The dark shape of the selected item. useElasticMenu.ts cuts it to size, and
+   its 4px of extra room is for the bounce. */
+.indicator {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 4px;
+  background: var(--ink);
+  color: var(--yellow);
+  clip-path: inset(50%);
+  pointer-events: none;
+  will-change: clip-path;
 }
 
 .link {
@@ -33,11 +55,6 @@
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-}
-
-.link[aria-current='page'] {
-  background: var(--ink);
-  color: var(--yellow);
 }
 
 .icon {
@@ -64,12 +81,24 @@
   .links {
     display: flex;
     gap: 4px;
+    touch-action: auto;
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
+
+  .indicator {
+    display: none;
   }
 
   .link {
     padding: 11px 17px;
     border-radius: 14px;
     font-size: 16px;
+  }
+
+  .link[aria-current='page'] {
+    background: var(--ink);
+    color: var(--yellow);
   }
 
   .link:hover:not([aria-current='page']) {
