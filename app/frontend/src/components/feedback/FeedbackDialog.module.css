@@ -1,0 +1,17 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* A bigger box would push the button out of a small phone. */
+.message {
+  resize: none;
+}
+
+/* Two lines on a very small phone, so the Send button is closer. */
+@media (max-height: 640px) {
+  .message {
+    height: 76px;
+  }
+}

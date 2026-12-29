@@ -61,6 +61,28 @@
   background: var(--mist);
 }
 
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0 8px;
+  text-align: center;
+}
+
+.done .title {
+  margin-top: 4px;
+  font-size: 42px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.done .subtitle {
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
 @keyframes slide-up {
   from {
     transform: translateY(24px);

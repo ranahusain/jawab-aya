@@ -5,7 +5,7 @@ export function DemoBar() {
   return (
     <aside aria-label="About this demo" className={styles.bar}>
       <p>
-        <strong>Demo.</strong> Made-up companies, nothing is saved.
+        <strong>Demo.</strong> Made-up companies, your changes aren’t saved.
       </p>
       {/* A full page load, which leaves the demo. */}
       <a href="/">Start my own list</a>

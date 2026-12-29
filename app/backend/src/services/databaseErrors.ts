@@ -16,6 +16,7 @@ const messages: Record<string, { status: number; message: string }> = {
   status_not_found: { status: 409, message: 'This change was already undone' },
   first_status_stays: { status: 400, message: 'The first status can’t be undone' },
   daily_limit: { status: 429, message: 'You can add 30 applications a day. Try again tomorrow.' },
+  feedback_limit: { status: 429, message: 'We got a lot of feedback today. Please try again tomorrow.' },
 }
 
 // Turns a database error into one we can show. Unknown ones stay in the log.

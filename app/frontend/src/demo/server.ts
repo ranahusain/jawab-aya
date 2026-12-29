@@ -8,7 +8,8 @@ import { lastOf } from './lastOf'
 import { makeSampleApplications } from './sampleData'
 
 // Answers the demo's requests inside the browser, with the same rules as the
-// real backend. Nothing is sent or saved, so a refresh starts again.
+// real backend. Nothing is sent or saved, so a refresh starts again. Only
+// feedback goes to the real backend (see api/feedback.ts).
 
 const reminderDays = 14
 const pageSize = 20

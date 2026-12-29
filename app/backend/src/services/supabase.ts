@@ -8,7 +8,12 @@ export const authClient = createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABL
   auth: serverAuth,
 })
 
-// Every database call uses the user's own token, so the database's privacy
+// Talks to the database without a login. Only for things that any visitor can do.
+export const visitorClient = createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+  auth: serverAuth,
+})
+
+// Every other database call uses the user's own token, so the database's privacy
 // rules decide what they can see and change.
 export function createUserClient(token: string) {
   return createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {

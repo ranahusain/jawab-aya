@@ -3,7 +3,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import styles from './PrivacyPage.module.css'
 
 // Change the date whenever the text changes.
-const updated = '28 December 2026'
+const updated = '30 December 2026'
 
 export function PrivacyPage() {
   return (
@@ -28,6 +28,17 @@ export function PrivacyPage() {
           contacts and notes. Only the company, role and date are needed. The rest is your choice.
         </p>
         <p>Please don’t save things you don’t need, such as ID card or bank numbers.</p>
+
+        <h2>Feedback</h2>
+        <p>
+          When you send feedback, we save your answer, your message, the date, and whether you were in the demo. We
+          don’t save who sent it, even if you are signed in. If you want a reply, you can add an email or WhatsApp
+          number. We use it only to answer you.
+        </p>
+        <p>
+          Because we don’t know whose it is, deleting your account doesn’t delete your feedback. Tell us in a new
+          message if you want one removed.
+        </p>
 
         <h2>Who can see it</h2>
         <ul>

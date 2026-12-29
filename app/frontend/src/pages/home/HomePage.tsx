@@ -5,6 +5,7 @@ import { useMe } from '../../api/me'
 import { FollowUpDialog } from '../../components/application/FollowUpDialog'
 import { InterviewCard } from '../../components/application/InterviewCard'
 import { StatusDialog } from '../../components/application/StatusDialog'
+import { FeedbackCard } from '../../components/feedback/FeedbackCard'
 import { Button, LinkButton } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Logo } from '../../components/ui/Logo'
@@ -101,6 +102,8 @@ export function HomePage() {
           </div>
         </>
       )}
+
+      {!home.isPending && <FeedbackCard />}
 
       {asked && (
         <>

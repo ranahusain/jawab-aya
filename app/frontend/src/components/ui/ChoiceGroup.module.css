@@ -47,6 +47,18 @@
   outline-offset: 2px;
 }
 
+/* Nothing was chosen, but one is needed. */
+.wrong .option {
+  border: 2px solid var(--danger);
+}
+
+.error {
+  margin-top: 6px;
+  color: var(--danger-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
 /* Invisible, but still there for the keyboard and screen readers. */
 .input {
   position: absolute;

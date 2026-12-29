@@ -9,18 +9,34 @@ type Props<T extends string | number> = {
   label: string
   // Two columns, for choices that don't fit in one row.
   inColumns?: boolean
+  // Column widths, for when one word is much longer than the others.
+  widths?: string
+  error?: string
   options: { value: T; label: string }[]
   value: T | null
   onChange: (value: T) => void
 }
 
 // A row of big buttons where only one can be chosen, such as Job or Internship.
-export function ChoiceGroup<T extends string | number>({ id, label, inColumns, options, value, onChange }: Props<T>) {
+export function ChoiceGroup<T extends string | number>({
+  id,
+  label,
+  inColumns,
+  widths,
+  error,
+  options,
+  value,
+  onChange,
+}: Props<T>) {
   const name = useId()
+  const errorId = `${name}-error`
   return (
     <fieldset className={styles.group}>
       <legend className={styles.legend}>{label}</legend>
-      <div className={classNames(styles.options, inColumns && styles.columns)}>
+      <div
+        className={classNames(styles.options, inColumns && styles.columns, error && styles.wrong)}
+        style={{ gridTemplateColumns: widths }}
+      >
         {options.map((option, index) => (
           <label key={option.value} className={styles.option}>
             <input
@@ -29,6 +45,7 @@ export function ChoiceGroup<T extends string | number>({ id, label, inColumns, o
               name={name}
               className={styles.input}
               checked={option.value === value}
+              aria-describedby={error ? errorId : undefined}
               onChange={() => onChange(option.value)}
             />
             {option.value === value && <Icon name="check" size={18} />}
@@ -36,6 +53,11 @@ export function ChoiceGroup<T extends string | number>({ id, label, inColumns, o
           </label>
         ))}
       </div>
+      {error && (
+        <p id={errorId} role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
     </fieldset>
   )
 }

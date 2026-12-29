@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client'
 import { useDownloadList, useMe, useSaveProfile } from '../../api/me'
 import { useSession } from '../../auth/SessionProvider'
 import { signOut } from '../../auth/supabase'
+import { FeedbackCard } from '../../components/feedback/FeedbackCard'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { ChoiceGroup } from '../../components/ui/ChoiceGroup'
@@ -30,6 +31,7 @@ export function SettingsPage() {
         <ProfileCard onMessage={onMessage} />
         <RemindersCard onMessage={onMessage} />
         <PrivacyCard />
+        <FeedbackCard />
         <DataCard onMessage={onMessage} />
         <AccountCard />
       </div>
