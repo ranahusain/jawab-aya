@@ -96,6 +96,14 @@
   display: flex;
 }
 
+/* Four words side by side on a very small phone. */
+@media (max-width: 359px) {
+  .link {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+}
+
 @media (min-width: 768px) {
   .navbar {
     position: relative;

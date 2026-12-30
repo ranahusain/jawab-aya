@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation, useParams } from 'react-router'
 import type { Application } from '../../api/applications'
 import { useMe } from '../../api/me'
 import { Button, LinkButton } from '../../components/ui/Button'
@@ -6,16 +7,26 @@ import { Logo } from '../../components/ui/Logo'
 import { shortDate } from '../../lib/dates'
 import styles from './AddApplication.module.css'
 import { ApplicationForm } from './ApplicationForm'
+import type { CompanyChoice } from './CompanyField'
 import { FormPanel } from './FormPanel'
+
+// "Add application here" on a company page.
+export function AddToCompany() {
+  const { id = '' } = useParams()
+  return <AddApplication backTo={`/companies/${id}`} />
+}
 
 export function AddApplication({ backTo }: { backTo: string }) {
   const [isEdited, setIsEdited] = useState(false)
   const [saved, setSaved] = useState<Application>()
+  // Filled in when the user comes from a company. "Add another" starts empty.
+  const state = useLocation().state as { company?: CompanyChoice } | null
+  const [company, setCompany] = useState(state?.company)
 
   // Ready to type at once, also after "Add another".
   useEffect(() => {
-    if (!saved) document.getElementById('companyName')?.focus()
-  }, [saved])
+    if (!saved) document.getElementById(company ? 'role' : 'companyName')?.focus()
+  }, [saved, company])
 
   return (
     <FormPanel
@@ -27,9 +38,11 @@ export function AddApplication({ backTo }: { backTo: string }) {
         <Saved application={saved} onAddAnother={() => setSaved(undefined)} />
       ) : (
         <ApplicationForm
+          company={company}
           onEdit={() => setIsEdited(true)}
           onSaved={(application) => {
             setIsEdited(false)
+            setCompany(undefined)
             setSaved(application)
           }}
         />

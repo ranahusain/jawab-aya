@@ -5,10 +5,10 @@ import { Icon, type IconName } from '../ui/Icon'
 import styles from './Navbar.module.css'
 import { useElasticMenu } from './useElasticMenu'
 
-// The Companies tab is added in version 2, together with the scores.
 const allPages: { to: string; label: string; icon: IconName }[] = [
   { to: '/home', label: 'Home', icon: 'home' },
   { to: '/applications', label: 'Applications', icon: 'applications' },
+  { to: '/companies', label: 'Companies', icon: 'company' },
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ]
 

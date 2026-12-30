@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { forgetAccountDeleted, wasAccountDeleted } from '../../auth/accountDeleted'
 import { useSession } from '../../auth/SessionProvider'
+import { ScoreRulesDialog } from '../../components/company/ScoreRulesDialog'
 import { Brand } from '../../components/ui/Brand'
 import { Bubbles } from '../../components/ui/Bubbles'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { StatusPill } from '../../components/ui/StatusPill'
 import type { Status } from '../../lib/status'
 import { GoogleButton } from './GoogleButton'
-import { ScoreRulesDialog } from './ScoreRulesDialog'
 import styles from './WelcomePage.module.css'
 
 const examples: { role: string; details: string; status: Status }[] = [
@@ -100,7 +100,7 @@ export function WelcomePage() {
               <article className={styles.score}>
                 <div className={styles.cardTop}>
                   <p>Example Company</p>
-                  <span className={styles.badge}>Coming soon</span>
+                  <span className={styles.badge}>Example</span>
                 </div>
                 <h2>4 of 10 students got a reply</h2>
                 <Bubbles total={10} filled={4} className={styles.bubbles} />

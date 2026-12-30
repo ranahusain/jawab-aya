@@ -1,10 +1,12 @@
 import type { Application, ApplicationValues, ListedApplication, StatusUpdate } from '../api/applications'
+import type { CompanyPage, ListedCompany } from '../api/companies'
 import type { Home } from '../api/home'
 import type { Me } from '../api/me'
 import { addDays, today } from '../lib/dates'
 import type { Source } from '../lib/sources'
 import type { Status } from '../lib/status'
 import { lastOf } from './lastOf'
+import { sampleCompanies } from './sampleCompanies'
 import { makeSampleApplications } from './sampleData'
 
 // Answers the demo's requests inside the browser, with the same rules as the
@@ -49,7 +51,12 @@ function findAnswer(method: string, { pathname, searchParams }: URL, body: unkno
   const [area, id, action] = pathname.slice(1).split('/').map(decodeURIComponent)
   if (area === 'me' && method === 'GET') return getMe()
   if (area === 'home') return getHome()
-  if (area === 'companies') return searchCompanies(searchParams.get('q') ?? '')
+  if (area === 'companies') {
+    if (!id) return listCompanies(searchParams)
+    if (id === 'search') return searchCompanies(searchParams.get('q') ?? '')
+    if (id === 'cities') return { cities: [...new Set(sampleCompanies.map((one) => one.city))].sort() }
+    return { company: getCompany(id) }
+  }
   if (area === 'applications') {
     if (!id) return method === 'POST' ? add(body as ApplicationValues) : list(searchParams)
     const application = find(id)
@@ -171,12 +178,63 @@ function list(query: URLSearchParams) {
 }
 
 function searchCompanies(text: string) {
-  const names = new Map(applications.map((one) => [one.companyId, one.companyName]))
+  const names = new Map([
+    ...sampleCompanies.map((one) => [one.id, one.name] as const),
+    ...applications.map((one) => [one.companyId, one.companyName] as const),
+  ])
   return {
     companies: [...names]
       .filter(([, name]) => name.toLowerCase().includes(clean(text).toLowerCase()))
       .slice(0, 5)
       .map(([id, name]) => ({ id, name, city: null })),
+  }
+}
+
+const appliedTo = (id: string) => newestFirst(applications).find((one) => one.companyId === id)
+
+function listCompanies(query: URLSearchParams) {
+  const search = clean(query.get('search') ?? '').toLowerCase()
+  const city = query.get('city')
+  const sort = query.get('sort')
+  const rate = ({ score }: ListedCompany) => (score.replied === null ? -1 : score.replied / (score.students ?? 1))
+  const wait = ({ score }: ListedCompany) => score.medianDays ?? 1000
+
+  const found = sampleCompanies
+    .map((one): ListedCompany => ({ ...one, applied: Boolean(appliedTo(one.id)) }))
+    .filter(
+      (one) =>
+        one.name.toLowerCase().includes(search) &&
+        (!city || one.city === city) &&
+        (!query.get('scored') || one.score.state === 'open') &&
+        (!query.get('paid') || Boolean(one.score.internshipsPaid)),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name))
+  if (sort === 'reply_rate') found.sort((a, b) => rate(b) - rate(a))
+  if (sort === 'fastest') found.sort((a, b) => wait(a) - wait(b))
+  return { companies: found, total: found.length }
+}
+
+function getCompany(id: string): CompanyPage {
+  const own = appliedTo(id) ?? null
+  const sample = sampleCompanies.find((one) => one.id === id)
+  if (!sample && !own) throw refuse(404, 'This company doesn’t exist')
+  // Scores change on Mondays.
+  const daysSinceMonday = (new Date(today()).getUTCDay() + 6) % 7
+  return {
+    id,
+    name: sample?.name ?? own?.companyName ?? '',
+    city: sample?.city ?? null,
+    website: sample ? 'https://example.com' : null,
+    refreshedOn: sample ? addDays(today(), -daysSinceMonday) : null,
+    score: sample?.score ?? {
+      state: 'unlisted',
+      students: null,
+      replied: null,
+      medianDays: null,
+      internshipsPaid: null,
+      internshipsTotal: null,
+    },
+    own,
   }
 }
 
@@ -196,7 +254,9 @@ function read(form: ApplicationValues) {
   }
   if (Object.keys(fields).length > 0) throw new Refusal(400, { error: 'Check the form', fields })
 
-  const known = applications.find((one) => isSame(one.companyName, form.companyName))
+  const application = applications.find((one) => isSame(one.companyName, form.companyName))
+  const sample = sampleCompanies.find((one) => isSame(one.name, form.companyName))
+  const known = application ?? (sample && { companyId: sample.id, companyName: sample.name })
   return {
     companyId: known?.companyId ?? `company-${++lastId}`,
     companyName: known?.companyName ?? clean(form.companyName),

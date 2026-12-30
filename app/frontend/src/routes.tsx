@@ -1,9 +1,11 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { RequireProfile, RequireSession } from './auth/guards'
 import { AppLayout } from './components/layout/AppLayout'
-import { AddApplication } from './pages/application/AddApplication'
+import { AddApplication, AddToCompany } from './pages/application/AddApplication'
 import { EditApplication } from './pages/application/EditApplication'
 import { ApplicationsPage } from './pages/applications/ApplicationsPage'
+import { CompaniesPage } from './pages/companies/CompaniesPage'
+import { CompanyPage } from './pages/company/CompanyPage'
 import { DetailsPage } from './pages/details/DetailsPage'
 import { HomePage } from './pages/home/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -34,6 +36,16 @@ const trackerRoutes: RouteObject[] = [
     path: '/applications/:id',
     Component: DetailsPage,
     children: [{ path: 'edit', Component: EditApplication }],
+  },
+  {
+    path: '/companies',
+    Component: CompaniesPage,
+    children: [{ path: 'add', element: <AddApplication backTo="/companies" /> }],
+  },
+  {
+    path: '/companies/:id',
+    Component: CompanyPage,
+    children: [{ path: 'add', Component: AddToCompany }],
   },
 ]
 

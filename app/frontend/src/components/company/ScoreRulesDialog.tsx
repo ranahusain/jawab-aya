@@ -1,5 +1,5 @@
-import { Dialog } from '../../components/ui/Dialog'
-import { Icon } from '../../components/ui/Icon'
+import { Dialog } from '../ui/Dialog'
+import { Icon } from '../ui/Icon'
 import styles from './ScoreRulesDialog.module.css'
 
 const rules = [
@@ -11,7 +11,7 @@ const rules = [
   ],
   ['5 students or no score', 'This keeps every student’s result private.'],
   ['The usual wait is the middle one', 'So one very late reply doesn’t change it much.'],
-  ['Updated once a week', 'A sudden change can’t point to one student.'],
+  ['Updated in batches', 'Usually on Monday, so a change can’t point to one student.'],
 ] as const
 
 export function ScoreRulesDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -20,7 +20,7 @@ export function ScoreRulesDialog({ open, onClose }: { open: boolean; onClose: ()
       open={open}
       onClose={onClose}
       title="How scores work"
-      subtitle="Scores are coming soon. The rules are the same for every company."
+      subtitle="The same rules for every company."
     >
       <ul className={styles.rules}>
         {rules.map(([title, text]) => (
@@ -33,7 +33,7 @@ export function ScoreRulesDialog({ open, onClose }: { open: boolean; onClose: ()
           </li>
         ))}
       </ul>
-      <p className={styles.note}>Scores show reports from app users, not every applicant.</p>
+      <p className={styles.note}>Scores show reports from app users and from students we asked in person, not every applicant.</p>
     </Dialog>
   )
 }

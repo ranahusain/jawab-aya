@@ -87,6 +87,7 @@ export type ListFilters = {
 function refreshLists(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: ['applications', 'list'] })
   void queryClient.invalidateQueries({ queryKey: ['applications', 'home'] })
+  void queryClient.invalidateQueries({ queryKey: ['applications', 'companies'] })
 }
 
 type Answer = { application: Application }

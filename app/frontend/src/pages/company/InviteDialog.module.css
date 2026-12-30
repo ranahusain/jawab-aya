@@ -1,0 +1,10 @@
+.share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  text-decoration: none;
+}

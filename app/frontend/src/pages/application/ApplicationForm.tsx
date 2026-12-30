@@ -55,13 +55,17 @@ const fill = (saved: Application): Form => ({
 type Props = {
   // The application to change. Without it, the form adds a new one.
   saved?: Application
+  // The company to start a new application with.
+  company?: CompanyChoice
   onSaved: (application: Application) => void
   // Tells the page that closing would lose something.
   onEdit: () => void
 }
 
-export function ApplicationForm({ saved, onSaved, onEdit }: Props) {
-  const [form, setForm] = useState<Form>(() => (saved ? fill(saved) : { ...emptyForm, dateApplied: today() }))
+export function ApplicationForm({ saved, company, onSaved, onEdit }: Props) {
+  const [form, setForm] = useState<Form>(() =>
+    saved ? fill(saved) : { ...emptyForm, company: company ?? emptyForm.company, dateApplied: today() },
+  )
   const [errors, setErrors] = useState<Errors>({})
   const [detailsOpen, setDetailsOpen] = useState(Boolean(saved))
   const [repeat, setRepeat] = useState<Repeat>()

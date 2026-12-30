@@ -1,4 +1,4 @@
-import { Icon } from '../../components/ui/Icon'
+import { Icon } from './Icon'
 import styles from './FilterSelect.module.css'
 
 type Props = {

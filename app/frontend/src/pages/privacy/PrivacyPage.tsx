@@ -53,9 +53,17 @@ export function PrivacyPage() {
 
         <h2>What is shared as totals</h2>
         <p>
-          We plan to show how often companies reply, such as “4 of 10 students got a reply”. This is not on yet. It
-          will use only the company, dates, reply status and pay, and never your name, role or notes. A total
-          appears only after 5 different students have reported.
+          Signed-in users can see how often a company replies, such as “4 of 10 students got a reply”, how long
+          replies usually took, and how many internships were paid. Totals use only the company, dates, reply
+          status and pay, and never your name, role or notes.
+        </p>
+        <p>
+          The results appear only after 5 different students have reported. Before that, users see only how many
+          have. Totals change in batches, usually once a week, also after you change or delete something.
+        </p>
+        <p>
+          We also ask some students in person and add their answer, if they agree. We save the company, dates, reply
+          and pay with a code such as P1, and never their name.
         </p>
         <p>
           If you add a new company, we may add its name to the public company list. We don’t save who added it.

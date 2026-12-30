@@ -70,7 +70,7 @@ function Message({ application }: Pick<Props, 'application'>) {
         }}
       />
       <Button fullWidth icon={result === 'copied' ? 'check' : 'copy'} onClick={() => void copy()}>
-        <span role="status">
+        <span aria-live="polite">
           {result === 'copied' ? 'Copied' : result === 'failed' ? 'Copy the marked text yourself' : 'Copy message'}
         </span>
       </Button>
