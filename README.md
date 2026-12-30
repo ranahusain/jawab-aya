@@ -18,7 +18,7 @@ A private job application tracker for students and graduates in Pakistan.
 - Keeps your list private. You can download it or delete everything at any time
 - Can be added to a phone's home screen
 
-Next: a reply score for each company, such as "4 of 10 students got a reply", without any names.
+It also shows a reply score for each company, such as "4 of 10 students got a reply", without any names. A score opens after 5 students.
 
 | Applications | Application details |
 |---|---|
