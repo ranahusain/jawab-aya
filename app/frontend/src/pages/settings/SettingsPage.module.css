@@ -25,6 +25,20 @@
     grid-column: 2;
     align-self: start;
   }
+
+  /* An admin has one more card, on top of the second column. */
+  .cards > .admin {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .withAdmin > .privacy {
+    grid-row: 2;
+  }
+
+  .withAdmin > .account {
+    grid-row: 3 / span 2;
+  }
 }
 
 .section {

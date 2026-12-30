@@ -15,6 +15,7 @@ import {
 } from '../services/applications.js'
 import { makeCalendarFile } from '../services/calendar.js'
 import { daysAgo } from '../services/dates.js'
+import { date, link, optionalText } from './fields.js'
 
 export const applicationsRouter = Router()
 
@@ -28,9 +29,6 @@ const notFound = () => new HttpError(404, 'This application doesn’t exist')
 const applicationId = z.uuid().catch(() => {
   throw notFound()
 })
-
-const date = (message: string) =>
-  z.iso.date(message).refine((value) => value >= '2000-01-01', 'Enter a date after 1999')
 
 const listQuery = z.object({
   search: z.string().trim().max(120).optional(),
@@ -60,31 +58,6 @@ applicationsRouter.get('/', async (req, res) => {
   res.json(await listApplications(res.locals.db, filters, page))
 })
 
-// Text the user may leave empty.
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max, `Use ${max.toLocaleString('en')} characters or fewer`)
-    .transform((text) => text || undefined)
-    .optional()
-
-const jobLink = z
-  .string()
-  .trim()
-  // People often leave out the first part of a link.
-  .transform((text) => (text && !text.includes('://') ? `https://${text}` : text))
-  .pipe(
-    z.union([
-      z.literal(''),
-      z
-        .url({ protocol: /^https?$/, hostname: z.regexes.domain, error: 'Enter a link such as https://example.com' })
-        .max(2000, 'This link is too long'),
-    ]),
-  )
-  .transform((text) => text || undefined)
-  .optional()
-
 const formBody = z.object({
   companyId: z.uuid().optional(),
   companyName: z.string().trim().min(1, 'Enter the company name').max(120, 'Use 120 characters or fewer'),
@@ -99,7 +72,7 @@ const formBody = z.object({
     .min(0, 'Enter the amount in numbers')
     .max(10_000_000, 'This amount is too large')
     .optional(),
-  jobLink,
+  jobLink: link(2000),
   jobDescription: optionalText(20_000),
   cvLabel: optionalText(60),
   contact: optionalText(120),

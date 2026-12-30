@@ -69,6 +69,12 @@ export function PrivacyPage() {
           If you add a new company, we may add its name to the public company list. We don’t save who added it.
         </p>
 
+        <h2>When you report a company</h2>
+        <p>
+          An admin reads your report, but doesn’t see who sent it. We save the sender only to stop spam, and remove it
+          when you delete your account.
+        </p>
+
         <h2>Where it is kept</h2>
         <p>
           Your data is in a Supabase database in Mumbai, India, and the website runs on Vercel. These services also

@@ -50,15 +50,11 @@ function Companies() {
   const isEmpty = answer.isSuccess && !isLoading && total === 0
 
   function setFilter(name: string, value: string) {
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        if (value) next.set(name, value)
-        else next.delete(name)
-        return next
-      },
-      { replace: true, preventScrollReset: true },
-    )
+    // The address is always up to date, so two quick changes are both kept.
+    const next = new URLSearchParams(window.location.search)
+    if (value) next.set(name, value)
+    else next.delete(name)
+    setParams(next, { replace: true, preventScrollReset: true })
   }
 
   const toggle = (name: 'paid' | 'scored', label: string) => (

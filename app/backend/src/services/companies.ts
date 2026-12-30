@@ -13,7 +13,7 @@ export async function searchCompanies(db: UserClient, text: string) {
 
 // The database leaves out every number the user may not see.
 const scoreColumns = {
-  state: z.enum(['open', 'locked', 'paused', 'unlisted']),
+  state: z.enum(['open', 'locked', 'paused', 'unlisted', 'rejected']),
   students: z.number().nullable(),
   replied: z.number().nullable(),
   median_days: z.number().nullable(),
@@ -102,6 +102,11 @@ const companyPage = z
     score: scoreRow.parse(score),
     own: own && { id: own.id, role: own.role, status: own.status, dateApplied: own.date_applied },
   }))
+
+export async function reportCompany(db: UserClient, id: string, reason: string, message?: string) {
+  const { error } = await db.rpc('report_company', { p_company_id: id, p_reason: reason, p_message: message })
+  if (error) throw databaseError('Could not save the report', error)
+}
 
 export async function getCompany(db: UserClient, id: string) {
   const notFound = () => new HttpError(404, 'This company doesn’t exist')

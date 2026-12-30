@@ -8,3 +8,9 @@
   font-weight: 700;
   text-decoration: none;
 }
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

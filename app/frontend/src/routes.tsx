@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { RequireProfile, RequireSession } from './auth/guards'
+import { AdminLayout } from './components/layout/AdminLayout'
 import { AppLayout } from './components/layout/AppLayout'
 import { AddApplication, AddToCompany } from './pages/application/AddApplication'
 import { EditApplication } from './pages/application/EditApplication'
@@ -61,6 +62,13 @@ export const routes: RouteObject[] = [
           {
             Component: AppLayout,
             children: [...trackerRoutes, { path: '/settings', Component: SettingsPage }],
+          },
+          {
+            Component: AdminLayout,
+            // Loaded only when it is opened, because very few people need it.
+            children: [
+              { path: '/admin', lazy: async () => ({ Component: (await import('./pages/admin/AdminPage')).AdminPage }) },
+            ],
           },
         ],
       },

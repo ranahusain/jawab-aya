@@ -9,6 +9,8 @@ type Props<T extends string | number> = {
   label: string
   // Two columns, for choices that don't fit in one row.
   inColumns?: boolean
+  // One below the other, for long choices.
+  inList?: boolean
   // Column widths, for when one word is much longer than the others.
   widths?: string
   error?: string
@@ -22,6 +24,7 @@ export function ChoiceGroup<T extends string | number>({
   id,
   label,
   inColumns,
+  inList,
   widths,
   error,
   options,
@@ -34,7 +37,7 @@ export function ChoiceGroup<T extends string | number>({
     <fieldset className={styles.group}>
       <legend className={styles.legend}>{label}</legend>
       <div
-        className={classNames(styles.options, inColumns && styles.columns, error && styles.wrong)}
+        className={classNames(styles.options, inColumns && styles.columns, inList && styles.list, error && styles.wrong)}
         style={{ gridTemplateColumns: widths }}
       >
         {options.map((option, index) => (

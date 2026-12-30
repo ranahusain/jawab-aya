@@ -37,6 +37,16 @@ export function ReplyScore({ company: { score, refreshedOn }, onInvite }: Props)
     )
   }
 
+  if (score.state === 'rejected') {
+    return (
+      <Card aria-label="Reply score, not listed" className={styles.closed}>
+        <Icon name="lock" size={46} />
+        <h2>This company isn’t listed</h2>
+        <p>We couldn’t confirm it, so only you can see it and it has no score. Your applications don’t change.</p>
+      </Card>
+    )
+  }
+
   const { students, replied } = score
   if (score.state === 'locked' || students === null || replied === null) {
     const soFar = students ?? 0

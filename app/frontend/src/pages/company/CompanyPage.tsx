@@ -13,6 +13,7 @@ import { useMediaQuery } from '../../lib/useMediaQuery'
 import { NotFoundPage } from '../NotFoundPage'
 import styles from './CompanyPage.module.css'
 import { InviteDialog } from './InviteDialog'
+import { ReportDialog } from './ReportDialog'
 import { Internships, ReplyScore, WaitingTime } from './scoreCards'
 
 export function CompanyPage() {
@@ -50,8 +51,9 @@ export function CompanyPage() {
 function Details({ company }: { company: Company }) {
   const { id, name, city, website, score } = company
   const isWide = useMediaQuery('(min-width: 768px)')
-  const [open, setOpen] = useState<'rules' | 'invite'>()
+  const [open, setOpen] = useState<'rules' | 'invite' | 'report'>()
   const close = () => setOpen(undefined)
+  const isListed = score.state !== 'unlisted' && score.state !== 'rejected'
 
   const actions = (
     <div className={styles.actions}>
@@ -101,11 +103,18 @@ function Details({ company }: { company: Company }) {
             <Icon name="info" />
             <span>How scores work</span>
           </TextButton>
+          {isListed && (
+            <TextButton onClick={() => setOpen('report')}>
+              <Icon name="flag" />
+              <span>Report a problem</span>
+            </TextButton>
+          )}
         </div>
       </div>
 
       <ScoreRulesDialog open={open === 'rules'} onClose={close} />
       <InviteDialog open={open === 'invite'} onClose={close} />
+      <ReportDialog company={company} open={open === 'report'} onClose={close} />
     </>
   )
 }

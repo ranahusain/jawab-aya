@@ -80,6 +80,20 @@ const icons = {
       <path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M18.5 8v6M15.5 11h6" />
     </>
   ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+    </>
+  ),
+  clipboard: (
+    <>
+      <path d="M9 5H6v16h12V5h-3" />
+      <rect x="9" y="3" width="6" height="4" rx="1" />
+      <path d="M9 14l2 2 4-4" />
+    </>
+  ),
+  flag: <path d="M6 21V4h12l-2.5 4L18 12H6" />,
   feedback: <path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />,
   hourglass: (
     <path d="M6 3h12M6 21h12M7.5 3v3.5c0 2.5 4.5 4 4.5 5.5s-4.5 3-4.5 5.5V21M16.5 3v3.5c0 2.5-4.5 4-4.5 5.5s4.5 3 4.5 5.5V21M10 18.5h4" />

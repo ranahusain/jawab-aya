@@ -1,0 +1,411 @@
+/* Tabs ----------------------------------------------------------------------- */
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+.tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tabs button > span {
+  min-width: 26px;
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: rgb(23 25 31 / 10%);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.tabs button[aria-current] {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+.tabs button[aria-current] > span {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+/* Shared --------------------------------------------------------------------- */
+
+.loading {
+  padding: 12px 4px;
+  font-weight: 700;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.quiet,
+.note {
+  color: var(--text-grey);
+}
+
+.note {
+  display: block;
+  font-size: 14px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.actionList {
+  margin-top: 6px;
+}
+
+.actionList li {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.actionList li + li {
+  border-top: 1px solid var(--line);
+}
+
+.actionList li > :first-child {
+  color: var(--text-grey);
+}
+
+/* Tables. On a phone every row is a small card. -------------------------------- */
+
+.table,
+.table tbody,
+.table tr,
+.table td {
+  display: block;
+}
+
+.table thead {
+  display: none;
+}
+
+.table tr {
+  padding: 16px 0;
+}
+
+.table tr + tr {
+  border-top: 1px solid var(--line);
+}
+
+.table tr:first-child {
+  padding-top: 0;
+}
+
+.table tr:last-child {
+  padding-bottom: 0;
+}
+
+.table td {
+  overflow-wrap: anywhere;
+}
+
+.table td + td {
+  margin-top: 8px;
+}
+
+.table td[data-label] {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+}
+
+.table td[data-label]::before {
+  grid-row: 1 / span 3;
+  color: var(--text-grey);
+  content: attr(data-label);
+}
+
+.table td > strong {
+  display: block;
+}
+
+.flag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 3px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  background: var(--yellow);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.flag svg {
+  flex: none;
+}
+
+.message {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-grey);
+  white-space: pre-wrap;
+}
+
+/* Duplicates ------------------------------------------------------------------- */
+
+.pairs {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.pairs legend {
+  padding: 0;
+  margin-bottom: 12px;
+}
+
+.pairs legend strong {
+  display: block;
+  font-size: 18px;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--field-border);
+  border-radius: 16px;
+  background: #fff;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choice:has(:checked) {
+  border: 2px solid var(--ink);
+  background: var(--yellow);
+}
+
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.choiceName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.choice input,
+.agree input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ink);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 4px 8px;
+}
+
+/* Records ---------------------------------------------------------------------- */
+
+.intro {
+  margin: 4px 0 16px;
+}
+
+.recordForm {
+  display: grid;
+  gap: 16px;
+}
+
+.recordForm > * {
+  min-width: 0;
+}
+
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-weight: 600;
+}
+
+.error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.listTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+/* Pop-ups ---------------------------------------------------------------------- */
+
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.history {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.history h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.chooser {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 359px) {
+  .tabs button {
+    gap: 5px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 768px) {
+  .tabs {
+    display: flex;
+    align-self: flex-start;
+  }
+
+  .tabs button {
+    padding: 0 17px;
+    font-size: 16px;
+  }
+
+  .pairs,
+  .recordForm {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .recordForm > [type='submit'] {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 1000px) {
+  .table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tbody {
+    display: table-row-group;
+  }
+
+  .table tr {
+    display: table-row;
+  }
+
+  .table td,
+  .table td[data-label] {
+    display: table-cell;
+    vertical-align: middle;
+  }
+
+  .table td[data-label]::before {
+    content: none;
+  }
+
+  .table th,
+  .table td {
+    padding: 14px 12px;
+    text-align: left;
+  }
+
+  .table thead tr {
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .flag {
+    white-space: nowrap;
+  }
+
+  .table td:first-child {
+    min-width: 150px;
+  }
+
+  .table td[data-label] {
+    white-space: nowrap;
+  }
+
+  .table td[data-label='Similar'] {
+    white-space: normal;
+  }
+
+  .table .buttons {
+    min-width: 330px;
+  }
+
+  .table td:nth-child(5) .buttons {
+    min-width: 0;
+  }
+}

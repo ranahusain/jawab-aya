@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { TextArea } from '../../components/ui/Field'
-import styles from './InviteDialog.module.css'
+import styles from './dialogs.module.css'
 
 const invite = `Salam! I use Jawab Aya? to keep track of my job applications. It also shows which companies actually reply. It’s free.
 

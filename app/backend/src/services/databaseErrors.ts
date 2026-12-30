@@ -16,6 +16,13 @@ const messages: Record<string, { status: number; message: string }> = {
   status_not_found: { status: 409, message: 'This change was already undone' },
   first_status_stays: { status: 400, message: 'The first status can’t be undone' },
   daily_limit: { status: 429, message: 'You can add 30 applications a day. Try again tomorrow.' },
+  reason_required: { status: 400, message: 'Choose what is wrong first' },
+  report_limit: { status: 429, message: 'You can send 5 reports a day. Try again tomorrow.' },
+  not_admin: { status: 403, message: 'Only admins can do this' },
+  company_exists: { status: 409, message: 'This name and city are already listed. Merge the two instead.' },
+  report_not_found: { status: 409, message: 'This report was already checked' },
+  record_exists: { status: 409, message: 'This person already has a record for this company' },
+  record_not_found: { status: 404, message: 'This record was already deleted' },
   feedback_limit: { status: 429, message: 'We got a lot of feedback today. Please try again tomorrow.' },
 }
 

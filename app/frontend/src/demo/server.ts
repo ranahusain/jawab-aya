@@ -55,6 +55,7 @@ function findAnswer(method: string, { pathname, searchParams }: URL, body: unkno
     if (!id) return listCompanies(searchParams)
     if (id === 'search') return searchCompanies(searchParams.get('q') ?? '')
     if (id === 'cities') return { cities: [...new Set(sampleCompanies.map((one) => one.city))].sort() }
+    if (action === 'reports') return { sent: true }
     return { company: getCompany(id) }
   }
   if (area === 'applications') {

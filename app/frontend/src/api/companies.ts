@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
 import type { Application } from './applications'
 import { api } from './client'
 
@@ -6,8 +6,8 @@ export type Company = { id: string; name: string; city: string | null }
 
 export type Score = {
   // Locked: fewer than 5 students. Paused: an admin is checking it.
-  // Unlisted: a new company that only this user can see.
-  state: 'open' | 'locked' | 'paused' | 'unlisted'
+  // Unlisted: a new company that only this user can see. Rejected: it stays so.
+  state: 'open' | 'locked' | 'paused' | 'unlisted' | 'rejected'
   students: number | null
   replied: number | null
   // Empty when only one or two students got a reply.
@@ -62,6 +62,16 @@ export function useCompany(id: string) {
     queryKey: ['applications', 'companies', id],
     queryFn: ({ signal }) => api<{ company: CompanyPage }>(`/companies/${encodeURIComponent(id)}`, { signal }),
     select: (answer) => answer.company,
+  })
+}
+
+// An admin gets one more, "many_entries", from the database itself.
+export type ReportReason = 'details_wrong' | 'score_wrong' | 'listed_twice' | 'works_here'
+
+export function useSendReport(id: string) {
+  return useMutation({
+    mutationFn: (report: { reason: ReportReason; message: string }) =>
+      api(`/companies/${id}/reports`, { method: 'POST', body: report }),
   })
 }
 

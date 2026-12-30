@@ -1,7 +1,8 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { requireUser } from '../middleware/requireUser.js'
-import { getCompany, listCities, listCompanies, searchCompanies } from '../services/companies.js'
+import { getCompany, listCities, listCompanies, reportCompany, searchCompanies } from '../services/companies.js'
+import { optionalText } from './fields.js'
 
 export const companiesRouter = Router()
 
@@ -35,4 +36,15 @@ companiesRouter.get('/cities', async (_req, res) => {
 
 companiesRouter.get('/:id', async (req, res) => {
   res.json({ company: await getCompany(res.locals.db, req.params.id) })
+})
+
+const reportBody = z.object({
+  reason: z.enum(['details_wrong', 'score_wrong', 'listed_twice', 'works_here'], 'Choose one first'),
+  message: optionalText(1000),
+})
+
+companiesRouter.post('/:id/reports', async (req, res) => {
+  const { reason, message } = reportBody.parse(req.body ?? {})
+  await reportCompany(res.locals.db, z.uuid().parse(req.params.id), reason, message)
+  res.status(201).json({ sent: true })
 })

@@ -1,11 +1,12 @@
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
+import { useIsAdmin } from '../../api/admin'
 import { useDownloadList, useMe, useSaveProfile } from '../../api/me'
 import { useSession } from '../../auth/SessionProvider'
 import { signOut } from '../../auth/supabase'
 import { FeedbackCard } from '../../components/feedback/FeedbackCard'
-import { Button } from '../../components/ui/Button'
+import { Button, LinkButton } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { ChoiceGroup } from '../../components/ui/ChoiceGroup'
 import { TextField } from '../../components/ui/Field'
@@ -23,12 +24,14 @@ type ShowMessage = { onMessage: (message: string) => void }
 export function SettingsPage() {
   const [toast, setToast] = useToast()
   const onMessage = (message: string) => setToast({ message })
+  const isAdmin = useIsAdmin().data === true
 
   return (
     <>
       <PageHeader title="Settings" />
-      <div className={styles.cards}>
+      <div className={classNames(styles.cards, isAdmin && styles.withAdmin)}>
         <ProfileCard onMessage={onMessage} />
+        {isAdmin && <AdminCard />}
         <RemindersCard onMessage={onMessage} />
         <PrivacyCard />
         <FeedbackCard />
@@ -138,6 +141,20 @@ function RemindersCard({ onMessage }: ShowMessage) {
         }
       />
       <p className={styles.hint}>You see the question on Home. We don’t send emails.</p>
+    </Section>
+  )
+}
+
+function AdminCard() {
+  return (
+    <Section icon="clipboard" title="Admin" className={styles.admin}>
+      <p>
+        Check new companies and reports, and add records.
+        <span className={styles.hint}>Only admins see this card.</span>
+      </p>
+      <LinkButton variant="dark" to="/admin">
+        Open Admin
+      </LinkButton>
     </Section>
   )
 }

@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { requireUser } from '../middleware/requireUser.js'
+import { isAdmin } from '../services/admin.js'
 import { exportList } from '../services/exportList.js'
 import { createProfile, deleteAccount, getProfile, updateProfile } from '../services/profiles.js'
 
@@ -11,6 +12,12 @@ meRouter.use(requireUser)
 // The profile is empty until the user has given consent.
 meRouter.get('/', async (_req, res) => {
   res.json({ profile: await getProfile(res.locals.db) })
+})
+
+// Only decides if Settings shows the Admin card. The database checks an admin
+// again for everything they do.
+meRouter.get('/admin', async (_req, res) => {
+  res.json({ isAdmin: await isAdmin(res.locals.db) })
 })
 
 const displayName = z
